@@ -1,0 +1,240 @@
+pagina.funcao.constroi.layoutDaPagina = function () { //Constrói os elementos de layout da página dinamicamente
+    pagina.funcao.constroi.cabecalho();
+    pagina.funcao.constroi.menu();
+    pagina.funcao.constroi.rodape();
+    pagina.funcao.constroi.elementosPersonalizados();
+}
+
+pagina.funcao.constroi.cabecalho = function () { //Constrói o cabeçalho da página
+    /***PERSONALIZADO*** - Altera o CSS do título do menu especificamente neste curso*/
+    $("nav .faixa .titulo-curso").css("font-size", "1.1em").css("line-height", "1.3em");
+    
+    /***PERSONALIZADO*** - Insere o título do módulo no cabeçalho*/
+    
+    var estruturaDoCurso, idDoSCO, tituloDoModulo, tituloDoModuloSeparado;
+
+    if (pagina.dados.documentoPai) {
+        estruturaDoCurso = parent.curso.info.estrutura;
+        idDoSCO = parent.sco.id;
+    } else {
+        estruturaDoCurso = curso.info.estrutura;
+        idDoSCO = sco.id;
+    }
+
+    tituloDoModulo = estruturaDoCurso.SCOs[idDoSCO - 1].titulo;
+
+    if (tituloDoModulo.includes("-") || tituloDoModulo.includes("–")) {
+        tituloDoModulo.includes("-") ? tituloDoModuloSeparado = tituloDoModulo.split(" - ") : "";
+        tituloDoModulo.includes("–") ? tituloDoModuloSeparado = tituloDoModulo.split(" – ") : "";
+        $("header .titulo-modulo .modulo").append(tituloDoModuloSeparado[0]);
+        $("header .titulo-modulo .titulo").append(tituloDoModuloSeparado[1]);
+    } else {
+        $("header .titulo-modulo .modulo").addClass("invisivel");
+        $("header .titulo-modulo .titulo").append(tituloDoModulo);
+    }
+}
+
+pagina.funcao.constroi.menu = function () { //Constrói o menu da página
+    /*Obtem os dados de estrutura do curso*/
+    var estruturaDoCurso;
+    if (pagina.dados.documentoPai) {
+        estruturaDoCurso = parent.curso.info.estrutura;
+    } else {
+        estruturaDoCurso = curso.info.estrutura;
+    }
+
+    /*Insere o título do curso no menu*/
+    var tituloDoCurso = estruturaDoCurso.tituloDoCurso;
+    $("nav .faixa .titulo-curso").append(tituloDoCurso);
+    
+    /*Verifica a quantidade de SCOs do curso*/
+    var quantidadeDeSCOs = estruturaDoCurso.SCOs.length;
+    if (quantidadeDeSCOs == 1) {
+        $("nav .navegacao-curso").append("<div class='scos'></div>");
+    } else {
+        $("nav .navegacao-curso").append("<p class='elemento-acessibilidade texto-scos'>Lista de módulos do curso:</p>");
+        $("nav .navegacao-curso").append("<ol class='scos'></ol>");
+    }
+
+    /*Cria a estrutura de SCOs*/
+    estruturaDoCurso.SCOs.forEach(function (sco, index) {
+        var tituloDoSCO = sco.titulo;
+        var indiceDoSCO = index + 1;
+        var quantidadeDePaginas = sco.paginas.length;
+
+        if (quantidadeDeSCOs == 1) { //Se o curso possui um único SCO
+            $("nav .scos").append("<div class='sco unico'></div>");
+
+            if (quantidadeDePaginas == 1) { //Se o SCO possui uma única página
+                $("nav .sco").append("<div class='paginas'></div>");
+                $("nav .sco .paginas").append("<div class='pagina unica'></div>");
+                $("nav .sco .paginas .pagina").append("<p class='elemento-acessibilidade texto-itens-mapeaveis'>Lista de conteúdos do curso:</p>");
+                $("nav .sco .paginas .pagina").append("<ol class='itens-mapeaveis'></ol>");
+
+                sco.paginas[0].itensMapeaveis.forEach(function (itemMapeavel, index) {
+                    var tituloDoItemMapeavel = itemMapeavel.titulo;
+                    var indiceDoItemMapeavel = index + 1;
+                    var tipo = itemMapeavel.tipo;
+
+                    $("nav .itens-mapeaveis").append("<li class='item-mapeavel " + tipo + "'></li>");
+                    $("nav .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ")").append("<p class='elemento-acessibilidade informacoes-item-mapeavel'></p>");
+                    $("nav .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='texto'>" + tituloDoItemMapeavel + ". Status: </span>");
+                    $("nav .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='item-mapeavel-concluido'>Conteúdo concluído.</span>");
+                    $("nav .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='item-mapeavel-nao-concluido'>Conteúdo não concluído.</span>");
+                    $("nav .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ")").append("<a href='javascript: pagina.funcao.interface.acessaItem(&#34;1.1." + indiceDoItemMapeavel + "&#34;);'></a>");
+                    $("nav .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") a").append("<p class='titulo-item-mapeavel' aria-label='Acesse este conteúdo'>" + tituloDoItemMapeavel + "</p>");
+                });
+            } else { //Se o SCO possui várias páginas
+                $("nav .sco").append("<p class='elemento-acessibilidade texto-paginas'>Lista de páginas do curso:</p>");
+                $("nav .sco").append("<ol class='paginas'></ol>");
+
+                sco.paginas.forEach(function (pagina, index) {
+                    var tituloDaPagina = pagina.titulo;
+                    var indiceDaPagina = index + 1;
+                    var quantidadeDeItensMapeaveis = pagina.itensMapeaveis.length;
+
+                    $("nav .paginas").append("<li class='pagina'></li>");
+                    $("nav .paginas .pagina:nth-child(" + indiceDaPagina + ")").append("<p class='elemento-acessibilidade informacoes-pagina'></p>");
+                    $("nav .paginas .pagina:nth-child(" + indiceDaPagina + ") .informacoes-pagina").append("<span class='texto'>" + tituloDaPagina + ". Status: </span>");
+                    $("nav .paginas .pagina:nth-child(" + indiceDaPagina + ") .informacoes-pagina").append("<span class='pagina-concluida'>Página concluída.</span>");
+                    $("nav .paginas .pagina:nth-child(" + indiceDaPagina + ") .informacoes-pagina").append("<span class='pagina-nao-concluida'>Página não concluída.</span>");
+
+                    if (quantidadeDeItensMapeaveis == 0) { //Se a página não possui itens mapeáveis
+                        $("nav .pagina:nth-child(" + indiceDaPagina + ")").addClass("unica");
+                        $("nav .pagina:nth-child(" + indiceDaPagina + ")").append("<a href='javascript: pagina.funcao.interface.acessaItem(&#34;1." + indiceDaPagina + ".0&#34;);'></a>");
+                        $("nav .pagina:nth-child(" + indiceDaPagina + ") a").append("<p class='titulo-pagina' aria-label='Acesse esta página'>" + tituloDaPagina + "</p>");
+                    } else { //Se a página possui itens mapeáveis
+                        $("nav .pagina:nth-child(" + indiceDaPagina + ")").append("<div class='titulo-pagina' aria-label='Acesse a lista de conteúdos desta página' tabindex='0' role='button'></div>");
+                        $("nav .pagina:nth-child(" + indiceDaPagina + ") .titulo-pagina").append("<span class='texto-titulo-pagina'>" + tituloDaPagina + "</span>");
+                        $("nav .pagina:nth-child(" + indiceDaPagina + ") .titulo-pagina").append("<div class='botao-alternavel'></div>");
+                        $("nav .pagina:nth-child(" + indiceDaPagina + ")").append("<ol class='itens-mapeaveis' tabindex='0'></ol>");
+
+                        pagina.itensMapeaveis.forEach(function (itemMapeavel, index) {
+                            var tituloDoItemMapeavel = itemMapeavel.titulo;
+                            var indiceDoItemMapeavel = index + 1;
+                            var tipo = itemMapeavel.tipo;
+        
+                            $("nav .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis").append("<li class='item-mapeavel " + tipo + "'></li>");
+                            $("nav .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ")").append("<p class='elemento-acessibilidade informacoes-item-mapeavel'></p>");
+                            $("nav .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='texto'>" + tituloDoItemMapeavel + ". Status: </span>");
+                            $("nav .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='item-mapeavel-concluido'>Conteúdo concluído.</span>");
+                            $("nav .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='item-mapeavel-nao-concluido'>Conteúdo não concluído.</span>");
+                            $("nav .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ")").append("<a href='javascript: pagina.funcao.interface.acessaItem(&#34;1." + indiceDaPagina + "." + indiceDoItemMapeavel + "&#34;);'></a>");
+                            $("nav .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") a").append("<p class='titulo-item-mapeavel' aria-label='Acesse este conteúdo'>" + tituloDoItemMapeavel + "</p>");
+                        });
+                    }
+                });
+            }
+        } else { //Se o curso possui vários SCOs
+            $("nav .scos").append("<li class='sco'></li>");
+            $("nav .sco:nth-child(" + indiceDoSCO + ")").append("<p class='elemento-acessibilidade informacoes-sco'></p>");
+            $("nav .sco:nth-child(" + indiceDoSCO + ") .informacoes-sco").append("<span class='texto'>" + tituloDoSCO + ". Status: </span>");
+            $("nav .sco:nth-child(" + indiceDoSCO + ") .informacoes-sco").append("<span class='sco-concluido'>Módulo concluído.</span>");
+            $("nav .sco:nth-child(" + indiceDoSCO + ") .informacoes-sco").append("<span class='sco-nao-concluido'>Módulo não concluído.</span>");
+
+            if (quantidadeDePaginas == 1) { //Se o SCO possui uma única página
+                var quantidadeDeItensMapeaveis = sco.paginas[0].itensMapeaveis.length;
+
+                if (quantidadeDeItensMapeaveis == 0) { //Se a página não possui itens mapeaveis
+                    $("nav .sco:nth-child(" + indiceDoSCO + ")").append("<a href='javascript: pagina.funcao.interface.acessaItem(&#34;" + indiceDoSCO + ".1.0&#34;);'></a>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") a").append("<p class='titulo-sco' aria-label='Acesse este módulo'>" + tituloDoSCO + "</p>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ")").append("<div class='paginas'></div>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .paginas").append("<div class='pagina'></div>");
+                } else { //Se a página possui itens mapeaveis
+                    $("nav .sco:nth-child(" + indiceDoSCO + ")").addClass("com-pagina-unica");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ")").append("<div class='titulo-sco' aria-label='Acesse a lista de conteúdos deste módulo' tabindex='0' role='button'></div>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .titulo-sco").append("<span class='texto-titulo-sco'>" + tituloDoSCO + "</span>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .titulo-sco").append("<div class='botao-alternavel'></div>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ")").append("<div class='paginas'></div>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .paginas").append("<div class='pagina unica'></div>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .paginas .pagina").append("<p class='elemento-acessibilidade texto-itens-mapeaveis'>Lista de conteúdos deste módulo:</p>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .paginas .pagina").append("<ol class='itens-mapeaveis' tabindex='0'></ol>");
+    
+                    sco.paginas[0].itensMapeaveis.forEach(function (itemMapeavel, index) {
+                        var tituloDoItemMapeavel = itemMapeavel.titulo;
+                        var indiceDoItemMapeavel = index + 1;
+                        var tipo = itemMapeavel.tipo;
+    
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .itens-mapeaveis").append("<li class='item-mapeavel " + tipo + "'></li>");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ")").append("<p class='elemento-acessibilidade informacoes-item-mapeavel'></p>");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='texto'>" + tituloDoItemMapeavel + ". Status: </span>");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='item-mapeavel-concluido'>Conteúdo concluído.</span>");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='item-mapeavel-nao-concluido'>Conteúdo não concluído.</span>");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ")").append("<a href='javascript: pagina.funcao.interface.acessaItem(&#34;" + indiceDoSCO + ".1." + indiceDoItemMapeavel + "&#34;);'></a>");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") a").append("<p class='titulo-item-mapeavel' aria-label='Acesse este conteúdo'>" + tituloDoItemMapeavel + "</p>");
+                    });
+                }
+            } else { //Se o SCO possui várias páginas
+                $("nav .sco:nth-child(" + indiceDoSCO + ")").append("<div class='titulo-sco' aria-label='Acesse a lista de páginas deste módulo' tabindex='0' role='button'></div>");
+                $("nav .sco:nth-child(" + indiceDoSCO + ") .titulo-sco").append("<span class='texto-titulo-sco'>" + tituloDoSCO + "</span>");
+                $("nav .sco:nth-child(" + indiceDoSCO + ") .titulo-sco").append("<div class='botao-alternavel'></div>");
+                $("nav .sco:nth-child(" + indiceDoSCO + ")").append("<ol class='paginas' tabindex='0'></ol>");
+
+                sco.paginas.forEach(function (pagina, index) {
+                    var tituloDaPagina = pagina.titulo;
+                    var indiceDaPagina = index + 1;
+                    var quantidadeDeItensMapeaveis = pagina.itensMapeaveis.length;
+
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .paginas").append("<li class='pagina'></li>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .paginas .pagina:nth-child(" + indiceDaPagina + ")").append("<p class='elemento-acessibilidade informacoes-pagina'></p>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .paginas .pagina:nth-child(" + indiceDaPagina + ") .informacoes-pagina").append("<span class='texto'>" + tituloDaPagina + ". Status: </span>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .paginas .pagina:nth-child(" + indiceDaPagina + ") .informacoes-pagina").append("<span class='pagina-concluida'>Página concluída.</span>");
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .paginas .pagina:nth-child(" + indiceDaPagina + ") .informacoes-pagina").append("<span class='pagina-nao-concluida'>Página não concluída.</span>");
+
+                    if (quantidadeDeItensMapeaveis == 0) { //Se a página não possui itens mapeáveis
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ")").addClass("unica");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ")").append("<a href='javascript: pagina.funcao.interface.acessaItem(&#34;" + indiceDoSCO + "." + indiceDaPagina + ".0&#34;);'></a>");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") a").append("<p class='titulo-pagina' aria-label='Acesse esta página'>" + tituloDaPagina + "</p>");
+                    } else { //Se a página possui itens mapeáveis
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ")").append("<div class='titulo-pagina' aria-label='Acesse a lista de conteúdos desta página' tabindex='0' role='button'></div>");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") .titulo-pagina").append("<span class='texto-titulo-pagina'>" + tituloDaPagina + "</span>");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") .titulo-pagina").append("<div class='botao-alternavel'></div>");
+                        $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ")").append("<ol class='itens-mapeaveis' tabindex='0'></ol>");
+
+                        pagina.itensMapeaveis.forEach(function (itemMapeavel, index) {
+                            var tituloDoItemMapeavel = itemMapeavel.titulo;
+                            var indiceDoItemMapeavel = index + 1;
+                            var tipo = itemMapeavel.tipo;
+        
+                            $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis").append("<li class='item-mapeavel " + tipo + "'></li>");
+                            $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ")").append("<p class='elemento-acessibilidade informacoes-item-mapeavel'></p>");
+                            $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='texto'>" + tituloDoItemMapeavel + ". Status: </span>");
+                            $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='item-mapeavel-concluido'>Conteúdo concluído.</span>");
+                            $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") .informacoes-item-mapeavel").append("<span class='item-mapeavel-nao-concluido'>Conteúdo não concluído.</span>");
+                            $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ")").append("<a href='javascript: pagina.funcao.interface.acessaItem(&#34;" + indiceDoSCO + "." + indiceDaPagina + "." + indiceDoItemMapeavel + "&#34;);'></a>");
+                            $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") .itens-mapeaveis .item-mapeavel:nth-child(" + indiceDoItemMapeavel + ") a").append("<p class='titulo-item-mapeavel' aria-label='Acesse este conteúdo'>" + tituloDoItemMapeavel + "</p>");
+                        });
+                    }
+                });
+            }
+        }
+    });
+    
+    //Configura os botões dos SCOS
+    $("nav .sco > .titulo-sco").click(function () {
+        /***PERSONALIZADO*** - Script específico para este template*/
+        $(this).toggleClass("selecionado");
+        $(this).parents(".sco").find(".itens-mapeaveis").stop().slideToggle("slow", function () {
+            $(this).parents(".sco").find(".pagina:first-child .item-mapeavel:first-child a").focus();
+        });
+    });
+
+    //Configura os botões das páginas
+    $("nav .pagina > .titulo-pagina").click(function () {
+        $(this).toggleClass("selecionado");
+        $(this).siblings(".itens-mapeaveis").stop().slideToggle("slow", function () {
+            $(this).focus();
+        });
+    });
+
+    //Atualiza o layout da página
+    pagina.funcao.atualiza.layoutDaPagina();
+}
+
+pagina.funcao.constroi.rodape = function () { //Constrói o rodapé da página
+
+}
+
+pagina.funcao.constroi.elementosPersonalizados = function () { //Constrói elementos específicos do curso
+
+}

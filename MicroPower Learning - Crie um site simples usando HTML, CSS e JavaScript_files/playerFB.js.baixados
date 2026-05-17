@@ -1,0 +1,375 @@
+/*ADAPTAÇÃO - Reposicionamento de tela após fullscreen*/
+var _dataCurrentContentLayout;
+
+var PlayerFB = (function(){
+    //Construtor da classe
+    function PlayerFB(_playerContainer ,_video, _controlsContainer, _playPauseButton, _muteUnmuteButton, _fullScreenButton, _settingsButton, _qualityBox, _qualityButtons, _seekBar, _volumeBar, _totalTime, _atualTime, _isFullScreen){
+        this.playerContainer        = _playerContainer;
+        this.video                  = _video;
+        this.controlsContainer      = _controlsContainer;
+        this.playPauseButton        = _playPauseButton;
+        this.muteUnmuteButton       = _muteUnmuteButton;
+        this.fullScreenButton       = _fullScreenButton;
+        this.settingsButton         = _settingsButton;
+        this.qualityBox             = _qualityBox;
+        this.qualityButtons         = _qualityButtons;
+        this.seekBar                = _seekBar;
+        this.volumeBar              = _volumeBar;
+        this.totalTime              = _totalTime;
+        this.atualTime              = _atualTime;
+        this.isFullScreen           = _isFullScreen || false;
+        this.isSliding              = {seekBar: false, volumeBar: false};
+        this.isPausedControl        = false;
+
+        //Chama método que inicia a classe
+        this.init();
+    }
+    
+    //Metodos do protótipo da classe
+    PlayerFB.prototype = {
+        constructor: PlayerFB, 
+
+        //Inicia e configura a classe
+        init : function init(){
+            //Gatilhos/Eventos que chamam ações do video
+
+            //Enquanto carrega aciona animação de carregamento
+            this.video.addEventListener("loadstart", this.loadingVideo.bind(this));
+            this.video.addEventListener("waiting", this.loadingVideo.bind(this));
+            //Caso o tamnho da tela mude enquanto carrega 
+            window.addEventListener("resize", this.resizeLoadingVideo.bind(this));
+
+            //Ao carregar metadata do video faz as configurações iniciais
+            this.video.addEventListener("canplay", this.loaderMetaData.bind(this));
+
+            //Conforme o video vai sofrendo buffer chama o método updateBufferBar
+            this.video.addEventListener("progress", this.updateBufferBar.bind(this));
+
+            //Detecta quando o video acaba
+            this.video.addEventListener("ended", this.finishedVideo.bind(this));
+
+            //Quando o botão playPause recebe o click chama o método playPauseToggle
+            this.playPauseButton.addEventListener("click", this.playPauseToggle.bind(this));
+            this.video.addEventListener("click", this.playPauseToggle.bind(this));
+
+            //Quando a barra seek recebe uma ação chama o metodo changeTimeBySeekBar
+            this.seekBar.addEventListener("mousedown", this.changeTimeBySeekBar.bind(this));
+            this.playerContainer.addEventListener("mousemove", this.updateTimeBySeekBar.bind(this));
+            this.playerContainer.addEventListener("mouseup", this.leaveSeekBar.bind(this));
+            this.playerContainer.addEventListener("mouseleave", this.leaveSeekBar.bind(this));
+            
+            //Quando o video atualiza o tempo chama o metodo updateSeekBar 
+            this.video.addEventListener("timeupdate", this.updateSeekBar.bind(this));
+
+            //Quando o botão fullScreen recebe o click chama o método fullScreenToggle
+            this.fullScreenButton.addEventListener("click", this.fullScreenToggle.bind(this));
+
+            //Quando o navegador mudar de tamanho, o método removeClassFullScreen sera chamado
+            window.addEventListener("resize", this.removeClassFullScreen.bind(this));
+
+            //Quando o botão muteUnmute recebe o click chama o método muteUnmuteToggle
+            this.muteUnmuteButton.addEventListener("click", this.muteUnmuteToggle.bind(this));
+
+            //Quando a barra de volume recebe uma alteração de valor chama o método changeVolume          
+            this.volumeBar.addEventListener("mousedown", this.changeVolumeByVolumeBar.bind(this));
+            this.playerContainer.addEventListener("mousemove", this.updateVolumeByVolumeBar.bind(this));
+            this.playerContainer.addEventListener("mouseup", this.leaveVolumeBar.bind(this));
+            this.playerContainer.addEventListener("mouseleave", this.leaveVolumeBar.bind(this));
+
+            //Abre ou caixa de qualidade
+            // this.settingsButton.addEventListener("click", this.settingsToggle.bind(this));
+            
+            //Quando um dos botões de qualidade recebe click chama o método q altera a qualidade
+            for(var i=0; i< this.qualityButtons.length; i++) {
+                this.qualityButtons[i].addEventListener("click", this.changeQuality.bind(this));
+            }
+
+            //Quando a tela receber um evento de tecla, chama o método keyFunction
+            window.addEventListener('keydown', this.keyFunction.bind(this));
+        },
+
+
+        //Métodos da classe
+        loadingVideo : function loadingVideo(){
+            centerLoaderSpinner(this);
+            this.playerContainer.classList.add("loading-video");
+        },
+
+        resizeLoadingVideo: function resizeLoadingVideo(){
+            centerLoaderSpinner(this);
+        },
+
+        loaderMetaData : function loaderMetaData(){
+            this.playerContainer.classList.remove("loading-video");
+            this.totalTime.innerHTML = formatTime(this.video.duration);
+            this.volumeBar.querySelector("span").style.width = (this.video.volume * 100) +"%";
+        },
+
+        finishedVideo : function finishedVideo(){
+            //Ações quando o video terminar
+            this.playPauseButton.style.backgroundImage = "url('../../../recursos/js/framework/controles/player/icons/ic_play_arrow_white_24dp_1x.png')";
+        },
+
+        playPauseToggle : function playPauseToggle(){            
+            if (this.video.paused) {
+                this.video.play();
+                this.playPauseButton.style.backgroundImage = "url('../../../recursos/js/framework/controles/player/icons/ic_pause_white_24dp_1x.png')";
+            } else {
+                this.video.pause();
+                this.playPauseButton.style.backgroundImage = "url('../../../recursos/js/framework/controles/player/icons/ic_play_arrow_white_24dp_1x.png')";
+            }
+        },
+
+        updateSeekBar : function updateSeekBar(){
+            this.atualTime.innerHTML = formatTime(this.video.currentTime);
+            var percent = (this.video.currentTime / this.video.duration ) * 100;
+            this.seekBar.querySelector(".js-time-bar").style.width = percent +"%"; 
+            this.seekBar.querySelector(".js-seek-circle").style.marginLeft = percent + "%";
+        },
+
+        changeTimeBySeekBar : function changeTimeBySeekBar(e){
+            this.isPausedControl = this.video.paused;
+            this.video.pause();
+            this.isSliding.seekBar = true;
+            var diferenca = $(".js-video").offset();
+            // var left = (e.pageX - this.seekBar.offsetLeft);
+            var left = (e.pageX - this.seekBar.offsetLeft) - diferenca.left;
+            var totalWidth = this.seekBar.offsetWidth;
+            var percent = (left / totalWidth);
+            this.video.currentTime = this.video.duration * percent;
+            this.seekBar.querySelector(".js-seek-circle").style.opacity = 1;
+        },
+
+        updateTimeBySeekBar : function updateTimeBySeekBar(e){
+            if(this.isSliding.seekBar){
+                var diferenca = $(".js-video").offset();
+                var left = (e.pageX - this.seekBar.offsetLeft) - diferenca.left;
+                var totalWidth = this.seekBar.offsetWidth;
+                var percent = (left / totalWidth);
+                this.seekBar.querySelector(".js-time-bar").style.width = (percent*100) +"%"; 
+                this.seekBar.querySelector(".js-seek-circle").style.marginLeft = (percent*100) + "%";
+                this.video.currentTime = this.video.duration * percent;
+            }
+        },
+
+        leaveSeekBar: function leaveSeekBar(){
+            if(this.isSliding.seekBar){
+                this.isSliding.seekBar = false;
+                this.seekBar.querySelector(".js-seek-circle").style.opacity = 0;
+                if(!this.isPausedControl){
+                    this.video.play();
+                    this.isPausedControl = false;
+                }
+            }
+        },
+        
+        updateBufferBar : function updateBufferBar(){
+            try{
+                var percent = (this.video.buffered.end(0) / this.video.duration ) * 100;
+                this.seekBar.querySelector(".js-buffer-bar").style.width = percent +"%";
+            }catch(e){
+                //console.log(e);
+            }
+        },
+
+        fullScreenToggle : function fullScreenToggle() {
+            if(!this.isFullScreen){
+                this.enterFullScreen();
+            }else{
+                this.exitFullScreen();
+            }
+        },
+
+        enterFullScreen : function enterFullScreen(){
+            /*ADAPTAÇÃO - Reposicionamento de tela após fullscreen*/
+            _dataCurrentContentLayout = pagina.dados.pontoDeParada.split("#");
+            
+            var tela = document.body;
+            var requestMethod = tela.requestFullScreen || tela.webkitRequestFullScreen 
+            || tela.mozRequestFullScreen || tela.msRequestFullScreen;
+
+            if (requestMethod) {
+                requestMethod.call(tela);
+            } else{
+                try{
+                    var wscript = new ActiveXObject("WScript.Shell");
+                    if (wscript !== null) {
+                        wscript.SendKeys("{F11}");
+                    }
+                }catch(e){
+                    //console.log(e);
+                }
+            }
+            //Delay para evitar bugs
+            setTimeout(function() {
+                this.isFullScreen = true;
+                this.playerContainer.classList.add('player-full-screen');
+                centerLoaderSpinner(this);
+            }.bind(this),100)
+        },
+
+        exitFullScreen : function exitFullScreen(){
+            /*ADAPTAÇÃO - Reposicionamento da tela*/
+            var offsetElement = _dataCurrentContentLayout[1];
+            var offsetAfterFullScreen = $("#" + offsetElement).offset().top;
+            $("html, body").animate({ scrollTop: offsetAfterFullScreen }, 0, function () {
+                $("#" + offsetElement).focus();
+            });
+
+            if(this.isFullScreen){
+                /*ADAPTAÇAO - Bug no exitFullscreen*/
+                // try{
+                //     var wscript = new ActiveXObject("WScript.Shell");
+                //     if (wscript !== null) {
+                //         wscript.SendKeys("{F11}");
+                //     }
+                // }catch(e){
+                //     if (document.exitFullscreen) {
+                //         document.exitFullscreen();
+                //     } else if (document.webkitExitFullscreen) {
+                //         document.webkitExitFullscreen();
+                //     } else if (document.mozCancelFullScreen) {
+                //         document.mozCancelFullScreen();
+                //     } else if (document.msExitFullscreen) {
+                //         document.msExitFullscreen();
+                //     }    
+                // }
+
+                //Delay para evitar bugs
+                setTimeout(function() {
+                    this.isFullScreen = false;
+                    this.playerContainer.classList.remove('player-full-screen');
+                    centerLoaderSpinner(this);
+                }.bind(this),100)
+
+            }
+        },
+
+
+        //BUG IE AQUI
+        removeClassFullScreen : function removeClassFullScreen(){
+            //Delay para evitar bugs
+            setTimeout(function() {
+                if((window.innerHeight != screen.height 
+                && (window.innerHeight+1) != screen.height) 
+                && this.isFullScreen)
+
+                    this.exitFullScreen();
+            }.bind(this),100)
+        },
+
+        muteUnmuteToggle : function muteUnmuteToggle(){
+            if (this.video.muted == false) {
+                this.video.muted = true;
+                this.volumeBar.parentNode.classList.add("is-muted");
+                this.muteUnmuteButton.style.backgroundImage = "url('../../../recursos/js/framework/controles/player/icons/ic_volume_off_white_24dp_1x.png')";
+            } else {
+                this.video.muted = false;
+                this.volumeBar.parentNode.classList.remove("is-muted");
+                this.muteUnmuteButton.style.backgroundImage = "url('../../../recursos/js/framework/controles/player/icons/ic_volume_up_white_24dp_1x.png')";
+            }
+        },
+
+        changeVolumeByVolumeBar : function changeVolumeByVolumeBar(e){
+            this.isSliding.volumeBar = true;
+            var left = (e.pageX - this.volumeBar.offsetLeft) - 60;
+            var totalWidth = this.volumeBar.offsetWidth;
+            var vol = (left / totalWidth);
+            if(vol>=0 && vol<=1){
+                this.volumeBar.querySelector("span").style.width = (vol * 100) +"%";
+                this.volumeBar.querySelector(".js-volume-circle").style.marginLeft = (vol * 100) +"%";
+                this.video.volume = vol;
+            }
+        },
+
+        updateVolumeByVolumeBar : function updateVolumeByVolume(e){
+            if(this.isSliding.volumeBar){
+                var left = (e.pageX - this.volumeBar.offsetLeft) - 60;
+                var totalWidth = this.volumeBar.offsetWidth;
+                var vol = (left / totalWidth);
+                if(vol>=0 && vol<=1){
+                    this.volumeBar.querySelector("span").style.width = (vol * 100) +"%";
+                    this.volumeBar.querySelector(".js-volume-circle").style.marginLeft = (vol * 100) +"%";
+                    this.video.volume = vol;
+                }
+            }
+        },
+
+        leaveVolumeBar: function leaveVolumeBar(){
+            if(this.isSliding.volumeBar){
+                this.isSliding.volumeBar = false;
+            }
+        },
+
+        keyFunction : function keyFunction(e){
+            /*ADAPTAÇÃO*/
+            // var key = e.keyCode;
+            // if(key == 32){
+            //     this.playPauseToggle();
+            // }
+        },
+
+        settingsToggle : function settingsToggle(action){
+            if(action == "close"){
+                this.qualityBox.classList.remove("is-open");
+                this.settingsButton.classList.remove("is-active");
+                this.controlsContainer.querySelector(".js-current-quality").classList.remove("hidden");
+            }else if(action == "open"){
+                this.qualityBox.classList.add("is-open");
+                this.settingsButton.classList.add("is-active");
+                this.controlsContainer.querySelector(".js-current-quality").classList.add("hidden");
+            }else{
+                this.qualityBox.classList.toggle("is-open");
+                this.settingsButton.classList.toggle("is-active");
+                this.controlsContainer.querySelector(".js-current-quality").classList.toggle("hidden");
+            }
+        },
+
+        changeQuality : function changeQuality(e){
+            this.setQuality(e.target.dataset.quality);
+        },
+
+        setQuality : function setQuality(qualityParam){
+            var quality = qualityParam;
+            var time = this.video.currentTime;
+            var source = new Array();
+            var paused = this.video.paused; 
+
+            switch(quality) {
+                case "baixa":
+                    source.push("src/convert_240p.mp4");
+                    source.push("src/convert_240p.webm");
+                    break;
+                case "média":
+                    source.push("src/convert_480p.mp4");
+                    source.push("src/convert_480p.webm");
+                    break;
+                case "alta":
+                    source.push("src/convert_720p.mp4");
+                    source.push("src/convert_720p.webm");
+                    break;
+            }
+
+            if(this.video.canPlayType("video/webm"))
+                this.video.src = source[1];
+            else if(this.video.canPlayType("video/mp4"))
+                this.video.src = source[0];
+
+            if(time != 0){
+                try {
+                    this.video.currentTime = time;
+                }catch(e){
+                    this.video.addEventListener('canplay', function() {
+                        this.currentTime = time;
+                    }.bind(this));
+                }
+                if(!paused)
+                    this.video.play();
+            }
+            this.controlsContainer.querySelector(".js-current-quality").innerHTML = quality;
+            this.settingsToggle("close")
+        },
+    }  
+
+    return PlayerFB;
+}());

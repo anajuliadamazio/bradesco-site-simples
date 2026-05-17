@@ -1,0 +1,283 @@
+curso.info.estrutura = {
+    tituloDoCurso: "Crie um site simples usando HTML, CSS e JavaScript",
+    SCOs: [
+        {
+            titulo: "Apresentação",
+            pasta: "01_apresentacao",
+            paginas: [
+                {
+                    titulo: "",
+                    arquivo: "01_apresentacao.html",
+                    itensMapeaveis: [
+                        { titulo: "Capa", id: "capa", tipo: "conteudo", mapeavel: "visualizacao" },
+                        { titulo: "Apresentação", id: "apresentacao", tipo: "conteudo", mapeavel: "visualizacao" },
+                        { titulo: "Como este curso está organizado", id: "como-este-curso-esta-organizado", tipo: "conteudo", mapeavel: "visualizacao" },
+                        { titulo: "Competências a serem desenvolvidas", id: "competencias-a-serem-desenvolvidas", tipo: "conteudo", mapeavel: "visualizacao" },
+                        { titulo: "Pré-requisitos", id: "pre-requisitos", tipo: "conteudo", mapeavel: "visualizacao" },
+                        { titulo: "Estrutura do curso", id: "estrutura-do-curso", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                }
+            ]
+        },
+        {
+            titulo: "Introdução",
+            pasta: "02_introducao",
+            paginas: [
+                {
+                    titulo: "",
+                    arquivo: "01_introducao_ao_curso.html",
+                    itensMapeaveis: [
+                        { titulo: "Introdução ao curso", id: "introducao-ao-curso", tipo: "conteudo", mapeavel: "visualizacao" },
+                        { titulo: "Instalação do Visual Studio Code", id: "instalacao-do-visual-studio-code", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "02_o_que_ha_em_uma_pagina_web.html",
+                    itensMapeaveis: [
+                        { titulo: "O que há em uma página da Web?", id: "o-que-ha-em-uma-pagina-web", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                }
+            ]
+        },
+        {
+            titulo: "Módulo 1 – Configurar a estrutura do seu aplicativo Web",
+            pasta: "03_modulo_1",
+            paginas: [
+                {
+                    titulo: "",
+                    arquivo: "01_criar_uma_nova_pasta.html",
+                    itensMapeaveis: [
+                        { titulo: "Criar uma nova pasta", id: "criar-uma-nova-pasta", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "02_criar_alguns_arquivos.html",
+                    itensMapeaveis: [
+                        { titulo: "Criar alguns arquivos", id: "criar-alguns-arquivos", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "03_instalar_extensoes_ou_pacotes.html",
+                    itensMapeaveis: [
+                        { titulo: "Instalar extensões ou pacotes", id: "instalar-extensoes-ou-pacotes", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                }
+            ]
+        },
+        {
+            titulo: "Módulo 2 – Adicionar um HTML Básico ao seu aplicativo Web",
+            pasta: "04_modulo_2",
+            paginas: [
+                {
+                    titulo: "",
+                    arquivo: "01_adicionar_um_codigo_html.html",
+                    itensMapeaveis: [
+                        { titulo: "Adicionar um código HTML", id: "adicionar-um-codigo-html", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "02_editar_o_cabecalho.html",
+                    itensMapeaveis: [
+                        { titulo: "Editar o cabeçalho", id: "editar-o-cabecalho", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "03_editar_o_corpo.html",
+                    itensMapeaveis: [
+                        { titulo: "Editar o corpo", id: "editar-o-corpo", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "04_abrir_no_navegador.html",
+                    itensMapeaveis: [
+                        { titulo: "Abrir no navegador", id: "abrir-no-navegador", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "05_exibir_a_pagina.html",
+                    itensMapeaveis: [
+                        { titulo: "Exibir a página usando ferramentas de desenvolvedor", id: "exibir-a-pagina-usando-ferramentas-de-desenvolvedor", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+            ]
+        },
+        {
+            titulo: "Módulo 3 – Aplicar estilos ao HTML com o CSS",
+            pasta: "05_modulo_3",
+            paginas: [
+                {
+                    titulo: "",
+                    arquivo: "01_o_que_e_css.html",
+                    itensMapeaveis: [
+                        { titulo: "O que é CSS?", id: "o-que-e-css", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "02_css_externo.html",
+                    itensMapeaveis: [
+                        { titulo: "CSS externo", id: "css-externo", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "03_regras_de_css.html",
+                    itensMapeaveis: [
+                        { titulo: "Regras de CSS", id: "regras-de-css", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "04_seletores.html",
+                    itensMapeaveis: [
+                        { titulo: "Seletores", id: "seletores", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "05_adicionar_um_tema_claro.html",
+                    itensMapeaveis: [
+                        { titulo: "Adicionar um tema claro", id: "adicionar-um-tema-claro", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "06_exibir_no_navegador_e_exibir_css_aplicado.html",
+                    itensMapeaveis: [
+                        { titulo: "Exibir no navegador e Exibir CSS aplicado", id: "exibir-no-navegador-e-exibir-css-aplicado", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "07_adicionar_um_tema_escuro.html",
+                    itensMapeaveis: [
+                        { titulo: "Adicionar um tema escuro", id: "adicionar-um-tema-escuro", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                }
+            ]
+        },
+        {
+            titulo: "Módulo 4 – Adicionar interatividade com JavaScript",
+            pasta: "06_modulo_4",
+            paginas: [
+                {
+                    titulo: "",
+                    arquivo: "01_o_que_e_javascript.html",
+                    itensMapeaveis: [
+                        { titulo: "O que é JavaScript?", id: "o-que-e-javascript", tipo: "conteudo", mapeavel: "visualizacao" },
+                        { titulo: "Vincular ao JavaScript", id: "vincular-ao-javascript", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "02_adicionar_tolerancia_de_falhas.html",
+                    itensMapeaveis: [
+                        { titulo: "Adicionar tolerância de falhas", id: "adicionar-tolerancia-de-falhas", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "03_configurar_o_modo_estrito.html",
+                    itensMapeaveis: [
+                        { titulo: "Configurar o modo estrito", id: "configurar-o-modo-estrito", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "04_adicionar_um_botao.html",
+                    itensMapeaveis: [
+                        { titulo: "Adicionar um botão", id: "adicionar-um-botao", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "05_adicionar_um_manipulador_de_eventos.html",
+                    itensMapeaveis: [
+                        { titulo: "Adicionar um manipulador de eventos", id: "adicionar-um-manipulador-de-eventos", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "06_mensagem_de_console.html",
+                    itensMapeaveis: [
+                        { titulo: "Mensagem de console", id: "mensagem-de-console", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "07_abrir_no_navegador.html",
+                    itensMapeaveis: [
+                        { titulo: "Abrir no navegador", id: "abrir-no-navegador", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                },
+                {
+                    titulo: "",
+                    arquivo: "08_verificar_a_pagina.html",
+                    itensMapeaveis: [
+                        { titulo: "Verificar a página nas ferramentas para desenvolvedores", id: "verificar-a-pagina-nas-ferramentas-para-desenvolvedores", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                }
+            ]
+        },
+        {
+            titulo: "<i lang='en'>Quiz</i>",
+            pasta: "07_quiz",
+            paginas: [
+                {
+                    titulo: "",
+                    arquivo: "01_quiz.html",
+                    itensMapeaveis: [
+                        { titulo: "<i lang='en'>Quiz</i>", id: "quiz", tipo: "conteudo", mapeavel: "visualizacao" },
+                        { titulo: "<i lang='en'>Quiz</i> - Exercício 1", id: "quiz-exercicio-1", tipo: "exercicio", mapeavel: "validacao", respostaCorreta: "1", limiteDeTentativas: "2" },
+                        { titulo: "<i lang='en'>Quiz</i> - Exercício 2", id: "quiz-exercicio-2", tipo: "exercicio", mapeavel: "validacao", respostaCorreta: "2", limiteDeTentativas: "2" },
+                        { titulo: "<i lang='en'>Quiz</i> - Exercício 3", id: "quiz-exercicio-3", tipo: "exercicio", mapeavel: "validacao", respostaCorreta: "5", limiteDeTentativas: "2" },
+                        { titulo: "<i lang='en'>Quiz</i> - Exercício 4", id: "quiz-exercicio-4", tipo: "exercicio", mapeavel: "validacao", respostaCorreta: "4", limiteDeTentativas: "2" },
+                        { titulo: "<i lang='en'>Quiz</i> - Exercício 5", id: "quiz-exercicio-5", tipo: "exercicio", mapeavel: "validacao", respostaCorreta: "1", limiteDeTentativas: "2" }
+                    ]
+                }
+            ]
+        },
+        {
+            titulo: "Recapitulando",
+            pasta: "08_recapitulando",
+            paginas: [
+                {
+                    titulo: "",
+                    arquivo: "01_recapitulando.html",
+                    itensMapeaveis: [
+                        { titulo: "Recapitulando", id: "recapitulando", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                }
+            ]
+        },
+        {
+            titulo: "Encerramento",
+            pasta: "09_encerramento",
+            paginas: [
+                {
+                    titulo: "",
+                    arquivo: "01_encerramento.html",
+                    itensMapeaveis: [
+                        { titulo: "Encerramento", id: "encerramento", tipo: "conteudo", mapeavel: "visualizacao" }
+                    ]
+                }
+            ]
+        }
+    ]
+};
+
+/*ANEXOS*/
+curso.info.anexos = [ ];
+
+/*MÍDIAS*/
+curso.info.midias = [ ];
+
+/*GLOSSÁRIO*/
+curso.info.glossario = [ ];

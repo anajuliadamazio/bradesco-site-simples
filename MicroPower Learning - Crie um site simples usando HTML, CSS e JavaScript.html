@@ -1,0 +1,67 @@
+
+<!-- saved from url=(0220)https://lms.ev.org.br/mpls/WebCds/cds.aspx?action=launch&ERL=4C76282F-B620-47ED-AD73-C42D562F423E&SID=j1nqshpf2zw0ma52mhqlcw1f&AL=True&ResumeMode=CP&DCM=ALL&TzOffSet=-3&ServerID=1&LID=00000000-0000-0000-0000-000000000000 -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>MicroPower Learning - Crie um site simples usando HTML, CSS e JavaScript</title>
+    <meta http-equiv="Pragma" content="no-cache">
+	 <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+     <meta name="viewport" content="width=device-width, initial-scale=1">
+     <script language="JavaScript" src="./MicroPower Learning - Crie um site simples usando HTML, CSS e JavaScript_files/CdsApiSimpleTheme.js.baixados"></script>
+    <script language="JavaScript" src="./MicroPower Learning - Crie um site simples usando HTML, CSS e JavaScript_files/tree.js.baixados"></script>	
+
+    <script language="JavaScript">
+        _api_userName = "Ana Júlia Damázio";
+        _api_courseName = "Crie um site simples usando HTML, CSS e JavaScript";
+        _api_cgifullpath = "/mpls/WebCDS/";
+        _api_cgiexec = "/mpls/WebCds/cds.aspx";
+        _api_course_baseurl = "/mpls/Custom/Cds/COURSES//3291-Sit_Simp/";
+        _api_theme_baseurl = "/mpls/Custom/Cds/THEMES//HTML5_FB_2020/";
+        _api_collaboration_url = "/mpls/Custom/Cds/THEMES//HTML5_FB_2020/templates/MsgCollabNotFound.htm";
+        _api_userid = "12994598";
+        _api_enrollmentid = "48464916";
+    </script>
+
+    <script language="JavaScript">
+        var API = null;
+
+        function RefreshContent() {
+            window.CDSContent.location.replace(_api_cgiexec + "?action=refresh");
+        }
+
+        function afterLoad() {
+            apiHideToc();
+            API = this.CDSFrame.APIAdapter;
+            apiLoadMasterFrameSet();
+
+            top.resizeTo(screen.width, screen.height);
+        }
+
+        function AddMagicButton() {
+            var button = document.createElement("div");
+            var html = "<div id='MenuSCO' style='width:25px;height:15px;position: fixed;top: 0;left: 0;z-index: 99999999;padding: 5px 5px 5px 5px;'><a href='#' onclick='top.apiChangeSplitter()'>";
+            html += "<hr style='height:4px;border:none;background: #5a5a5a;margin:3px;'>";
+            html += "<hr style='height:4px;border:none;background: #5a5a5a;margin:3px;'>";
+            html += "<hr style='height:4px;border:none;background: #5a5a5a;margin:3px;'>";
+            button.innerHTML = html;
+            var frameset = top.document.getElementById("CDSContent");
+            var body = frameset.contentDocument.getElementsByTagName("body")[0];
+            body.appendChild(button);
+        }
+
+        function OrientationChange() {
+            masterFrameSet.rows = "0,*";
+        }
+    </script>
+<script type="text/javascript">
+                        _api_current_enroll = 48464916;
+                        _api_checksession = false
+                    </script>
+                <script type="text/javascript" src="./MicroPower Learning - Crie um site simples usando HTML, CSS e JavaScript_files/jquery.min.js.baixados"></script></head>
+<frameset rows="0,*" id="masterFrameSet" name="masterFrameSet" framespacing="0" frameborder="NO" onorientationchange="OrientationChange();" onload="afterLoad()">
+    <frame id="CDSFrame" name="CDSFrame" src="./MicroPower Learning - Crie um site simples usando HTML, CSS e JavaScript_files/CDSFrame.html" style="{.visibility=hidden} frameborder=NO scrolling=NO noresize=true">
+        <frameset cols="0,*" id="courseFrameSet" name="courseFrameSet" border="8" marginwidth="0" marginheight="0" onresize="defaultResizeHandler();" framespacing="2" frameborder="no">
+            <frame id="CDSTree" name="CDSTree" src="./MicroPower Learning - Crie um site simples usando HTML, CSS e JavaScript_files/saved_resource.html" marginwidth="0" marginheight="0" frameborder="NO">
+            <frame id="CDSContent" name="CDSContent" src="./MicroPower Learning - Crie um site simples usando HTML, CSS e JavaScript_files/saved_resource(1).html" onload="AddMagicButton()">
+        </frameset>
+</frameset>
+
+</html>

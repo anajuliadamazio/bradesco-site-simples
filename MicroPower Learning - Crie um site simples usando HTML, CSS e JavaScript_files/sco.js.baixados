@@ -1,0 +1,193 @@
+var sco = {
+	id: null, //Id do SCO
+	titulo: null, //Título do SCO
+	dados: {
+		status: null, //Objeto do status do SCO
+		paginas: {
+			quantidade: null, //Quantidade de páginas do SCO
+			itensMapeaveis: {
+				quantidade: null //Quantidade de itens mapeáveis do SCO
+			}
+		},
+		progresso: {
+			status: null, //Array de status de progresso do SCO
+			porcentagem: null //Porcentagem de progresso do SCO
+		},
+		paginaAtual: {
+			id: null, //Id da página atual
+			arquivo: null //Arquivo html da página atual
+		}
+	},
+	funcao: { //Funções do SCO
+		obtem: {
+			idDoSCO: null,
+			tituloDoSCO: null,
+			statusDoSCONoCurso: null,
+			quantidadeDePaginas: null,
+			quantidadeDeItensMapeaveis: null,
+			statusDeProgressoDoSCO: null,
+			idDaPaginaAtual: null,
+			arquivoDaPaginaAtual: null
+		},
+		configura: {
+			iframeDoSCO: null
+		},
+		calcula: {
+			porcentagemDeProgressoDoSCO: null
+		},
+		verifica: {
+			statusDoSCOParaOLMS: null
+		},
+		atualiza: {
+			idDaPaginaAtual: null,
+			arquivoDaPaginaAtual: null,
+			statusDeProgressoDoSCO: null,
+			statusDoSCONoCurso: null,
+			dadosDoSCO: null
+		}
+	}
+}
+
+/*FUNÇÕES DE OBTENÇÃO DE DADOS*/
+
+sco.funcao.obtem.idDoSCO = function() { //Retorna o id do SCO
+	return sco.id;
+}
+
+sco.funcao.obtem.tituloDoSCO = function () { //Obtem o título do SCO, a partir do objeto de estrutura do curso
+	sco.titulo = curso.info.estrutura.SCOs[sco.id - 1].titulo;
+	return sco.titulo;
+}
+
+sco.funcao.obtem.statusDoSCONoCurso = function () { //Obtem o objeto de status do SCO, a partir do array de objetos de status dos SCOs
+	sco.dados.status = curso.dados.SCOs.status[sco.id - 1];
+	return sco.dados.status;
+}
+
+sco.funcao.obtem.quantidadeDePaginas = function () { //Obtem a quantidade de páginas do SCO, a partir do objeto de estrutura do curso
+	sco.dados.paginas.quantidade = curso.info.estrutura.SCOs[sco.id - 1].paginas.length;
+	return sco.dados.paginas.quantidade;
+}
+
+sco.funcao.obtem.quantidadeDeItensMapeaveis = function () { //Obtem a quantidade de itens mapeáveis do SCO, a partir do objeto de estrutura do curso
+	var quantidadeDeItensMapeaveis = 0;
+	
+	curso.info.estrutura.SCOs[sco.id - 1].paginas.forEach(function (data) {
+		if (data.itensMapeaveis.length != 0) {
+			data.itensMapeaveis.forEach(function () { quantidadeDeItensMapeaveis++; });
+		} else {
+			quantidadeDeItensMapeaveis++;
+		}
+	});
+
+	sco.dados.paginas.itensMapeaveis.quantidade = quantidadeDeItensMapeaveis;
+	return sco.dados.paginas.itensMapeaveis.quantidade;
+}
+
+sco.funcao.obtem.statusDeProgressoDoSCO = function () { //Obtem o array de status de progresso do SCO, a partir do array de status de progresso do curso
+	sco.dados.progresso.status = curso.dados.progresso.status[sco.id - 1];
+	return sco.dados.progresso.status;
+}
+
+sco.funcao.obtem.idDaPaginaAtual = function () { //Obtem o id da página atual, a partir do objeto de status do SCO
+	sco.dados.paginaAtual.id = sco.dados.status.idDaPaginaAtual;
+	return sco.dados.paginaAtual.id;
+}
+
+sco.funcao.obtem.arquivoDaPaginaAtual = function () { //Obtem o arquivo da páginal atual, localizada na variável do SCO no LMS
+	var operacaoRealizada = get("cmi.core.lesson_location"); //Função localizada no arquivo scorm.interface.js
+	operacaoRealizada == false || operacaoRealizada == "" ? sco.dados.paginaAtual.arquivo = curso.info.estrutura.SCOs[sco.id - 1].paginas[0].arquivo : sco.dados.paginaAtual.arquivo = operacaoRealizada;
+	return sco.dados.paginaAtual.arquivo;
+}
+
+/*FUNÇÃO DE CONFIGURAÇÃO DE DADOS*/
+
+sco.funcao.configura.iframeDoSCO = function () { //Configura a referência de página no iframe do SCO
+	if (curso.dados.LMS.conexao) {
+		var pontoDeParada, arquivoDeReferencia;
+		var sucessoDaOperacao = false;
+
+		curso.dados.referenciaParaSaltoDeSCO == "" ? pontoDeParada = sco.dados.paginaAtual.arquivo : pontoDeParada = curso.dados.referenciaParaSaltoDeSCO;
+		arquivoDeReferencia = pontoDeParada.split("#");
+		curso.info.estrutura.SCOs[sco.id - 1].paginas.forEach(function (pagina) { //Verifica se o arquivo da página solicitada faz parte do SCO atual
+			pagina.arquivo == arquivoDeReferencia[0] ? sucessoDaOperacao = true : "";
+		});
+
+		if (sucessoDaOperacao) //Se a página solicitada faz parte do SCO atual
+			$("iframe#pagina").attr("src", "pags/" + pontoDeParada);
+		else //Se não, abre a primeira página do SCO
+			$("iframe#pagina").attr("src", "pags/" + curso.info.estrutura.SCOs[sco.id - 1].paginas[0].arquivo);
+
+		curso.funcao.atualiza.referenciaParaSaltoDeSCO("");
+	}
+}
+
+/*FUNÇÃO DE CÁLCULO*/
+
+sco.funcao.calcula.porcentagemDeProgressoDoSCO = function () { //Calcula a porcentagem de progresso do SCO
+	var quantidadeDeItensMapeaveis = sco.dados.paginas.itensMapeaveis.quantidade;
+	var contadorDeProgresso = 0;
+	var porcentagem = 0;
+
+	sco.dados.progresso.status.forEach(function (data) {
+		data.forEach(function (subData) {
+			subData == "1" ? contadorDeProgresso++ : "";
+		});
+	});
+
+	quantidadeDeItensMapeaveis == 0 ? quantidadeDeItensMapeaveis = 1 : "";
+	porcentagem = (contadorDeProgresso / quantidadeDeItensMapeaveis) * 100;
+	sco.dados.progresso.porcentagem = Math.floor(porcentagem);
+	return sco.dados.progresso.porcentagem;
+}
+
+/*FUNÇÃO DE VERIFICAÇÃO*/
+
+sco.funcao.verifica.statusDoSCOParaOLMS = function () { //Verifica se a porcentagem do SCO pode gerar o status de "completed" para o LMS
+	var porcentagem = sco.funcao.calcula.porcentagemDeProgressoDoSCO();
+	if (porcentagem == 100) {
+		/*Função localizada no arquivo scorm.interface.js*/
+		complete();
+		complete();
+	}
+}
+
+/*FUNÇÕES DE ATUALIZAÇÃO DE DADOS*/
+
+sco.funcao.atualiza.dadosDoSCO = function (dadosDaPagina) { //Atualiza todos os dados do SCO e chama a função de atualização de dados do curso
+	sco.funcao.atualiza.idDaPaginaAtual(dadosDaPagina.id);
+	sco.funcao.atualiza.arquivoDaPaginaAtual(dadosDaPagina.arquivo);
+	sco.funcao.atualiza.statusDeProgressoDoSCO(dadosDaPagina.status);
+	sco.funcao.atualiza.statusDoSCONoCurso(dadosDaPagina);
+	curso.funcao.atualiza.dadosDoCurso(); //Função localizada no arquivo curso.js
+	sco.funcao.verifica.statusDoSCOParaOLMS();
+}
+
+sco.funcao.atualiza.idDaPaginaAtual = function (id) { //Atualiza o id da página atual
+	sco.dados.paginaAtual.id = id;
+}
+
+sco.funcao.atualiza.arquivoDaPaginaAtual = function (arquivo) { //Atualiza o arquivo da página atual na variável do SCO no LMS
+	sco.dados.paginaAtual.arquivo = arquivo;
+	set("cmi.core.lesson_location", sco.dados.paginaAtual.arquivo); //Função localizada no arquivo scorm.interface.js
+}
+
+sco.funcao.atualiza.statusDeProgressoDoSCO = function (status) { //Atualiza o array de status de progresso do SCO
+	sco.dados.progresso.status[sco.dados.paginaAtual.id - 1] = status;
+}
+
+sco.funcao.atualiza.statusDoSCONoCurso = function (dadosDaPagina) { //Atualiza o objeto de status do SCO
+	sco.dados.status.idDaPaginaAtual = dadosDaPagina.id;
+
+	var statusDaPagina = "";
+	dadosDaPagina.status.forEach(function (data) { statusDaPagina += data; });
+
+	var dadosDeProgresso = sco.dados.status.progresso.split(".");
+	dadosDeProgresso[sco.dados.status.idDaPaginaAtual - 1] = statusDaPagina;
+	
+	sco.dados.status.progresso = "";
+	dadosDeProgresso.forEach(function (data, index) {
+		sco.dados.status.progresso += data;
+		index != dadosDeProgresso.length - 1 ? sco.dados.status.progresso += "." : "";
+	});
+}

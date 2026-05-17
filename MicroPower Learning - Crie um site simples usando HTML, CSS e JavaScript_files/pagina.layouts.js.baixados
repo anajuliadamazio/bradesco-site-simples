@@ -1,0 +1,18 @@
+$(document).ready(function () {
+    /*CAPA COM IMAGENS DE FUNDO DINÂMICAS*/
+    if ($(".layout.capa.imagens-dinamicas").length > 0) {
+
+        window.setInterval(alteraBackground, 1500);
+
+        function alteraBackground() {
+            $(".layout.capa.imagens-dinamicas").each(function () {
+                var indice = $(this).find(".backgrounds .background.visivel").index();
+                var quantidadeDeBackgrounds = $(this).find(".backgrounds .background").length;
+                
+                indice += 2;
+                $(this).find(".backgrounds .background").removeClass("animacao fade-in visivel");
+                indice <= quantidadeDeBackgrounds ? $(this).find(".backgrounds .background:nth-child(" + indice + ")").addClass("visivel") : $(this).find(".backgrounds .background:nth-child(1)").addClass("visivel");
+            });
+        }
+    }
+});

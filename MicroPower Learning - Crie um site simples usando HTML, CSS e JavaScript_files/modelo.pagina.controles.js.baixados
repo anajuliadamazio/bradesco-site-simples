@@ -1,0 +1,771 @@
+$(document).ready(function () {
+    /*CONTROLES PADRÃO DE INTERFACE*/
+
+    //Verificação inicial do scroll da página
+    pagina.funcao.verifica.rolagemDePagina();
+
+    //Abre Menu
+    $("#botao-menu").click(function () {
+        pagina.funcao.interface.abreMenu();
+    });
+
+    //Fecha Menu
+    $("#botao-fechar-menu, #menu-background").click(function() {
+        pagina.funcao.interface.fechaMenu();
+    });
+    $("#menu-fechado").focus(function() {
+        pagina.funcao.interface.fechaMenu();
+    });
+
+    //Fecha Modal
+    $("#modal #botao-fechar-modal, #modal .background").click(function () {
+        pagina.funcao.interface.fechaModal();
+    });
+    
+    //Funções executadas na rolagem da página
+    $(window).scroll(function () {
+        pagina.funcao.verifica.rolagemDePagina();
+    });
+
+    //Controla exibição do botão Concluir Curso
+    var idDoSCOAtual, quantidadeDeSCOs, quantidadeDePaginasDoSCOAtual;
+    var idDaPaginaAtual = pagina.id;
+
+    if (pagina.dados.documentoPai) {
+        idDoSCOAtual = parent.sco.id;
+        quantidadeDeSCOs = parent.curso.dados.SCOs.quantidade;
+        quantidadeDePaginasDoSCOAtual = parent.sco.dados.paginas.quantidade;
+    } else {
+        idDoSCOAtual = sco.id;
+        quantidadeDeSCOs = curso.dados.SCOs.quantidade;
+        quantidadeDePaginasDoSCOAtual = sco.dados.paginas.quantidade;
+    }
+
+    if (idDoSCOAtual == quantidadeDeSCOs && idDaPaginaAtual == quantidadeDePaginasDoSCOAtual) {
+        $(".layout.encerramento").addClass("ultima-pagina");
+    }
+
+    /*CONTROLES DE ACESSIBILIDADE*/
+
+    //Atalhos de acesso ao menu e ao conteúdo do curso
+    var tecla = [];
+    $(document).keydown(function (e) {
+        tecla[e.which || e.keyCode] = true;
+    }).keyup(function (e) {
+        if (tecla[16] && tecla[49]) { //Acessa o menu do curso através do atalho Shift + 1
+            pagina.funcao.interface.abreMenu();
+        } else if (tecla[16] && tecla[50]) { //Acessa o conteúdo do curso através do atalho Shift + 2
+            pagina.funcao.interface.acessibilidade.acessaConteudo();
+        } else if (tecla[16] && tecla[51]) { //Acessa os botões de navegação da página do atalho Shift + 3
+            pagina.funcao.interface.acessibilidade.acessaBotoesDeNavegacao();
+        }
+        tecla[e.which || e.keyCode] = false;
+    });
+
+    //Atalho de fechamento do menu e do modal
+    $(document).keydown(function (e) {
+        if (e.which == 27 || e.keyCode == 27) {
+            if ($("nav").hasClass("aberto") || $("#modal").is(":visible")) {
+                pagina.funcao.interface.fechaMenu();
+                pagina.funcao.interface.fechaModal();
+            }
+        }
+    });
+
+    /*Acesso às funções de click dos elementos via tecla Enter*/
+    $(document).keydown(function (e) {
+        e.which == 13 || e.keyCode == 13 ? $("*:focus").click() : "";
+    });
+});
+
+/*FUNÇÃO DE OBTENÇÃO DE DADOS*/
+
+pagina.funcao.obtem.dadosPersonalizados = function () { //Obtem os dados personalizados do curso
+    if (pagina.dados.documentoPai) {
+        pagina.dados.personalizados = parent.curso.funcao.obtem.dadosPersonalizados(); //Função localizada no arquivo curso.js
+    } else {
+        pagina.dados.personalizados = curso.funcao.obtem.dadosPersonalizados(); //Função localizada no arquivo curso.js
+    }
+    return pagina.dados.personalizados;
+}
+
+/*FUNÇÃO DE VERIFICAÇÃO*/
+
+pagina.funcao.verifica.rolagemDePagina = function () { //Realiza os eventos no scroll da página
+    var deslocamentoDaJanela = $(window).scrollTop();
+    var alturaDoDocumento = $(document).innerHeight();
+    var alturaDaJanela = $(window).innerHeight();
+
+    //Validação dos itens mapeáveis de visualização
+    pagina.dados.layoutsDeConteudo.each(function () {
+        if (deslocamentoDaJanela + alturaDaJanela / 2 >= $(this).offset().top || deslocamentoDaJanela >= alturaDoDocumento - alturaDaJanela - 1) {
+            $(this).addClass("animacao-entrada");
+        }
+        if (deslocamentoDaJanela + 100 >= $(this).offset().top || deslocamentoDaJanela >= alturaDoDocumento - alturaDaJanela - 1) {
+            var id = $(this).attr("id");
+            pagina.funcao.atualiza.pontoDeParada(id);
+            if (!$(this).hasClass("visualizado")) {
+                $(this).addClass("visualizado");
+                $(this).data("tipo-mapeavel") == "visualizacao" ? pagina.funcao.valida.itemMapeavel(id) : "";
+            }
+        }
+    });
+}
+
+/*FUNÇÕES DE CONFIGURAÇÃO*/
+
+pagina.funcao.configura.elementosMapeaveis = function () { //Configura os elementos html mapeáveis da página
+    if (pagina.dados.itensMapeaveis.referencias != null) {
+        pagina.dados.itensMapeaveis.referencias.forEach(function (data, index) {
+
+            var elemento = pagina.dados.itensMapeaveis.elementos[index];
+            elemento.addClass("item-mapeavel");
+            elemento.attr("data-tipo-mapeavel", data.mapeavel);
+
+            switch(data.mapeavel) { //Verifica o tipo de item mapeável
+                case "visualizacao":
+                    if (pagina.dados.progresso.status[index] == "1") { //Se o item já foi visualizado
+                        elemento.addClass("visualizado");
+                    }
+                    break;
+                case "interacao":
+                    var elementoInteracao = elemento.find("#" + data.idElementoInteracao);
+
+                    if (pagina.dados.progresso.status[index] == "1") { //Se o item já foi interagido
+                        elementoInteracao.addClass("interagido");
+                    } else {
+                        elementoInteracao.click(function () {
+                            var idDoLayout = elementoInteracao.parents(".layout").attr("id");
+                            elementoInteracao.addClass("elemento-interacao");
+                            pagina.funcao.valida.itemMapeavel(idDoLayout);
+                        });
+                    }
+                    break;
+                case "validacao":
+                    elemento.find("input[type='radio']").attr("checked", false);
+                    if (pagina.dados.progresso.status[index] == "1") { //Se o item já foi validado
+                        var tipoDeExercicio = elemento.data("tipo-exercicio");
+                        var respostaCorreta = pagina.dados.itensMapeaveis.referencias[index].respostaCorreta;
+                        elemento.addClass("validado");
+                        elemento.find("input, select").attr("disabled", true);
+                        elemento.find("label").attr("tabindex", "");
+                        elemento.find(".botao.confirmar").hide();
+
+                        if (tipoDeExercicio == "alternativa") {
+                            elemento.find(".alternativa:nth-child(" + respostaCorreta + ")").addClass("correta");
+                        } else {
+                            var respostasSeparadas = respostaCorreta.split(",");
+                            respostasSeparadas.forEach(function (data, index) {
+                                switch(tipoDeExercicio) {
+                                    case "multipla-escolha":
+                                        data == "1" ? elemento.find(".alternativa:nth-child(" + (index + 1) + ")").addClass("correta") : "";
+                                        break;
+                                    case "verdadeiro-ou-falso":
+                                        data == "1" ? elemento.find(".afirmacao:nth-child(" + (index + 1) + ") label").addClass("selecionada") : "";
+                                        break;
+                                    case "campo-de-selecao":
+                                        var campos = elemento.find(".enunciado .campo-selecao");
+                                        $(campos[index]).addClass("correto").append("<span class='resposta'></div>");
+                                        $(campos[index]).find(".resposta").text(data);
+                                        break;
+                                    case "campo-de-digitacao":
+                                        var campos = elemento.find(".enunciado .campo-digitacao");
+                                        $(campos[index]).addClass("correto").append("<span class='resposta'></div>");
+                                        $(campos[index]).find(".resposta").text(data);
+                                        break;
+                                }
+                            });
+                            if (tipoDeExercicio == "verdadeiro-ou-falso") {
+                                elemento.find(".afirmacao").addClass("correta");
+                                elemento.find(".afirmacao label").attr("title", "");
+                            }
+                        }
+                    } else {
+                        pagina.funcao.configura.exercicio(elemento, index);
+                    }
+                    break;
+            }
+        });
+    }
+}
+
+pagina.funcao.configura.exercicio = function (contexto, indiceDeReferencia) { //Configura os exercícios da página
+    var tipoExercicio = contexto.data("tipo-exercicio");
+    contexto.attr("data-tentativas", "1");
+    
+    switch(tipoExercicio) { //Verifica o tipo de exercício
+
+        //Exercício de alternativa
+        case "alternativa":
+            contexto.find(".alternativas .alternativa").each(function (index) { //Configura as alternativas
+                var id = contexto.attr("id") + "-alternativa-" + (index + 1);
+                $(this).find("input").attr("id", id);
+                $(this).find("input").attr("value", index + 1);
+                $(this).find("label").attr("for", id).click(function () {
+                    $(this).parents(".alternativa").addClass("selecionada").siblings().removeClass("selecionada");
+                });
+            });
+            contexto.find(".botao.confirmar").click(function () { //Configura o botão Confirmar
+                if (contexto.find(".alternativas input:checked").length == 0) {
+                    contexto.find(".feedback .orientacao").show();
+                } else {
+                    pagina.funcao.valida.exercicio(contexto, indiceDeReferencia);
+                }
+                contexto.find(".feedback").slideDown("slow").focus();
+            });
+            break;
+
+         //Exercício de múltipla escolha
+        case "multipla-escolha":
+            contexto.find(".alternativas .alternativa").each(function (index) { //Configura as alternativas
+                var id = contexto.attr("id") + "-alternativa-" + (index + 1);
+                $(this).find("input").attr("id", id);
+                $(this).find("label").attr("for", id).click(function () {
+                    $(this).parents(".alternativa").toggleClass("selecionada");
+                });
+            });
+            contexto.find(".botao.confirmar").click(function () { //Configura o botão Confirmar
+                if (contexto.find(".alternativas input:checked").length == 0) {
+                    contexto.find(".feedback .orientacao").show();
+                } else {
+                    pagina.funcao.valida.exercicio(contexto, indiceDeReferencia);
+                }
+                contexto.find(".feedback").slideDown("slow").focus();
+            });
+            break;
+
+        //Exercício de verdadeiro ou falso
+        case "verdadeiro-ou-falso":
+            contexto.find(".afirmacoes .afirmacao").each(function (index) {
+                var id = contexto.attr("id") + "-afirmacao-" + (index + 1);
+                $(this).find("input").attr("id", id);
+                $(this).find("label").attr("for", id).click(function () { //Configura as afirmações
+                    var texto;
+                    $(this).hasClass("selecionada") ? texto = "Falso. Clique para tornar verdadeiro" : texto = "Verdadeiro. Clique para tornar falso";
+                    $(this).attr("aria-label", texto);
+                    $(this).toggleClass("selecionada");
+                });
+            });
+            contexto.find(".botao.confirmar").click(function () { //Configura o botão Confirmar
+                pagina.funcao.valida.exercicio(contexto, indiceDeReferencia);
+                contexto.find(".feedback").slideDown("slow").focus();
+            });
+            break;
+
+        //Exercício de campo de seleção
+        case "campo-de-selecao":
+            var respostas = pagina.dados.itensMapeaveis.referencias[indiceDeReferencia].respostaCorreta.split(",");
+            contexto.find(".enunciado .campo-selecao select").each(function () { //Configura os campos de seleção
+                $(this).append("<option value=''></option>");
+                for (var i = 0; i < respostas.length; i++) {
+                    $(this).append("<option value='" + respostas[i] + "'>" + respostas[i] + "</option>");
+                }
+                $(this).parents(".campo-selecao").append("<span class='resposta'></span>");
+            });
+            contexto.find(".botao.confirmar").click(function () { //Configura o botão Confirmar
+                var verificacao = 0;
+                contexto.find(".campo-selecao select").each(function () {
+                    $(this).val() == "" ? verificacao++ : "";
+                });
+                verificacao != 0 ? contexto.find(".feedback .orientacao").show() : pagina.funcao.valida.exercicio(contexto, indiceDeReferencia);
+                contexto.find(".feedback").slideDown("slow").focus();
+            });
+            break;
+
+        //Execício de campo de digitação
+        case "campo-de-digitacao":
+            contexto.find(".enunciado .campo-digitacao").each(function () { //Configura os campos de digitação
+                $(this).append("<span class='resposta'></span>");
+            });
+            contexto.find(".botao.confirmar").click(function () {
+                var verificacao = 0;
+                contexto.find(".campo-digitacao input").each(function () {
+                    $(this).val() == "" ? verificacao++ : "";
+                });
+                verificacao != 0 ? contexto.find(".feedback .orientacao").show() : pagina.funcao.valida.exercicio(contexto, indiceDeReferencia);
+                contexto.find(".feedback").slideDown("slow").focus();
+            });
+            break;
+    }
+}
+
+/*FUNÇÕES DE INTERFACE*/
+
+pagina.funcao.interface.abreMenu = function () { //Abre o menu do curso
+    $("body").toggleClass("fixa");
+    $("nav, #botao-menu").toggleClass("aberto");
+    $("#menu-background").toggleClass("visivel");
+    if ($("#botao-menu").hasClass("aberto")) {
+        $("nav .elemento-acessibilidade#atalho-fecha-menu").focus();
+        $("#botao-menu").attr("title", "Fechar Menu");
+    } else {
+        $(".elemento-acessibilidade#menu-fechado").focus();
+        $("#botao-menu").attr("title", "Abrir Menu");
+    }
+}
+
+pagina.funcao.interface.fechaMenu = function () { //Fecha o menu do curso
+    if ($("nav").hasClass("aberto")) {
+        $("body").removeClass("fixa");
+        $("#menu-background").removeClass("visivel");
+        $("nav, #botao-menu").removeClass("aberto");
+        $("#botao-menu").attr("title", "Abrir Menu");
+        $(".elemento-acessibilidade#menu-fechado").focus();
+    }
+}
+
+pagina.funcao.interface.acessaItem = function (dados) { //Realiza o redirecionamento para o item selecionado no menu
+    var indices = dados.split(".")
+
+    var indiceDoSCODeDestino = parseInt(indices[0]);
+    var indiceDaPaginaDeDestino = parseInt(indices[1]);
+    var indiceDoItemDeDestino = parseInt(indices[2]);
+
+    var paginaDeReferencia;
+    if (pagina.dados.documentoPai) {
+        paginaDeReferencia = parent.curso.info.estrutura.SCOs[indiceDoSCODeDestino - 1].paginas[indiceDaPaginaDeDestino - 1];
+    } else {
+        paginaDeReferencia = curso.info.estrutura.SCOs[indiceDoSCODeDestino - 1].paginas[indiceDaPaginaDeDestino - 1];
+    }
+
+    var idDoItemDeDestino;
+    paginaDeReferencia.itensMapeaveis.length != 0 ? idDoItemDeDestino = paginaDeReferencia.itensMapeaveis[indiceDoItemDeDestino - 1].id : idDoItemDeDestino = 0;
+
+    var indiceDoSCOAtual;
+    if (pagina.dados.documentoPai) {
+        indiceDoSCOAtual = parent.sco.id;
+    } else {
+        indiceDoSCOAtual = sco.id;
+    }
+    
+    var indiceDaPaginaAtual = pagina.id;
+
+    var indiceDoItemAtual;
+    var dadosDoPontoDeParada = pagina.dados.pontoDeParada.split("#");
+    if (dadosDoPontoDeParada[1] != undefined) {
+        pagina.dados.itensMapeaveis.referencias.forEach(function (data, index) {
+            data.id == dadosDoPontoDeParada[1] ? indiceDoItemAtual = index + 1 : "";
+        });
+    } else {
+        indiceDoItemAtual = 1;
+    }
+
+    if (indiceDoSCODeDestino == indiceDoSCOAtual && indiceDaPaginaDeDestino == indiceDaPaginaAtual) { //Acesso a um item da mesma página
+        var deslocamento = $("#" + idDoItemDeDestino).offset().top - 60;
+        $("html, body").animate({ scrollTop: deslocamento }, 1000, "swing", function () {
+            $("#" + idDoItemDeDestino).find(".ponto-de-parada").focus();
+        });
+        if ($("nav").hasClass("aberto")) {
+            $("body").removeClass("fixa");
+            $("#menu-background").removeClass("visivel");
+            $("nav, #botao-menu").removeClass("aberto");
+            $("#botao-menu").attr("title", "Abrir Menu");
+        }
+    } else { //Acesso a itens de outras páginas
+        if (pagina.dados.documentoPai) {
+            paginaDeReferencia = parent.curso.info.estrutura.SCOs[indiceDoSCODeDestino - 1].paginas[indiceDaPaginaDeDestino - 1];
+        } else {
+            paginaDeReferencia = curso.info.estrutura.SCOs[indiceDoSCODeDestino - 1].paginas[indiceDaPaginaDeDestino - 1];
+        }
+        
+        var paginaDeDestino = paginaDeReferencia.arquivo;
+        paginaDeReferencia.itensMapeaveis.length != 0 ? paginaDeDestino += ("#" + paginaDeReferencia.itensMapeaveis[indiceDoItemDeDestino - 1].id) : "";
+
+        if (indiceDoSCODeDestino == indiceDoSCOAtual) { //Se for no mesmo SCO
+            window.location.href = paginaDeDestino;
+        } else { //Se for de outro SCO
+            var pastaDoSCO;
+            if (pagina.dados.documentoPai) {
+                parent.curso.funcao.atualiza.referenciaParaSaltoDeSCO(paginaDeDestino);
+                parent.changeSCO(indiceDoSCODeDestino); //Função localizada no arquivo scorm.interface.js
+            } else {
+                pastaDoSCO = curso.info.estrutura.SCOs[indiceDoSCODeDestino - 1].pasta;
+                window.location.href = "../../" + pastaDoSCO + "/pags/" + paginaDeDestino;
+            }
+        }
+    }
+}
+
+pagina.funcao.interface.abreModal = function (elemento) { //Abre o modal da página
+    var dataId = elemento.data("id");
+    var tituloModal = elemento.data("titulo-modal");
+    $("body").addClass("fixa");
+    $("#modal").addClass("visivel");
+    $("#modal .cabecalho .titulo, #modal .conteudo .titulo").empty();
+    $("#modal .cabecalho .titulo, #modal .conteudo .titulo").append(tituloModal);
+    $("#modal .conteudo .item[data-id='" + dataId + "']").show().focus();
+}
+
+pagina.funcao.interface.fechaModal = function () { //Fecha o modal da página
+    $("#modal").removeClass("visivel");
+    $("#modal .cabecalho .titulo").empty();
+    $("#modal .conteudo .item").hide();
+    $("body").removeClass("fixa");
+    $(".layout").find("*[data-solicitante-modal=true]").focus().attr("data-solicitante-modal", false);
+}
+
+pagina.funcao.interface.acessibilidade.acessaConteudo = function () { //Acessa o conteúdo da página ao pressionar Shift + 2
+    pagina.funcao.interface.fechaMenu();
+    pagina.dados.layoutsDeConteudo[0].focus();
+}
+
+pagina.funcao.interface.acessibilidade.acessaBotoesDeNavegacao = function () { //Acessa os botões de navegação de página ao pressionar Shift + 3
+    pagina.funcao.interface.fechaMenu();
+    $(".elemento-acessibilidade#texto-botoes-navegacao").focus();
+}
+
+/*FUNÇÕES DE VALIDAÇÃO*/
+
+pagina.funcao.valida.exercicio = function (contexto, indiceDeReferencia) { //Valida os exercícios da página
+    /*Variáveis*/
+    var idDoExercicio = contexto.attr("id");
+    var tipoDeExercicio = contexto.data("tipo-exercicio");
+    var tentativa = parseInt(contexto.attr("data-tentativas"));
+    var limiteDeTentativas = pagina.dados.itensMapeaveis.referencias[indiceDeReferencia].limiteDeTentativas;
+    var respostaCorreta = pagina.dados.itensMapeaveis.referencias[indiceDeReferencia].respostaCorreta;
+
+    switch(tipoDeExercicio) { //Verifica o tipo de exercício
+
+        //Exercício de alternativa
+        case "alternativa":
+            var status;
+
+            //Lógica de verificação: acerto ou erro
+            if (tentativa <= limiteDeTentativas) {
+                if (contexto.find(".alternativas .alternativa input:checked").attr("value") == respostaCorreta) {
+                    contexto.find(".alternativas .alternativa input:checked").parents(".alternativa").addClass("correta");
+                    status = "correto";
+                } else {
+                    tentativa++;
+                    contexto.attr("data-tentativas", tentativa);
+                    if (tentativa <= limiteDeTentativas) {
+                        status = "tentativa";
+                    } else {
+                        contexto.find(".alternativas .alternativa input:checked").parents(".alternativa").addClass("incorreta");
+                        contexto.find(".alternativas .alternativa input[value='" + respostaCorreta + "']").parents(".alternativa").addClass("correta");
+                        status = "incorreto";
+                    }
+                }
+                validacaoAlternativa(status);
+            }
+
+            //Lógica de atribuição visual do resultado da lógica de verificação
+            function validacaoAlternativa(status) {
+                if (status == "correto" || status == "incorreto") {
+                    contexto.addClass("validado");
+                    contexto.find(".alternativas input").attr("disabled", true);
+                    contexto.find(".alternativas label").attr("tabindex", "").off();
+                    contexto.find(".botao.confirmar").slideUp("slow");
+                    pagina.funcao.valida.itemMapeavel(idDoExercicio);
+                } else {
+                    contexto.attr("data-tentativas", tentativa);
+                }
+
+                contexto.find(".feedback > .container").hide();
+                contexto.find(".feedback ." + status).show();
+                !contexto.find(".feedback").is(":visible") ? contexto.find(".feedback").slideDown("slow") : "";
+            }
+
+            break;
+
+        //Exercício de múltipla escolha
+        case "multipla-escolha":
+            var alternativas = contexto.find(".alternativas .alternativa");
+            var respostas = respostaCorreta.split(",");
+            var status;
+
+            //Lógica de verificação: acerto ou erro
+            if (tentativa <= limiteDeTentativas) {
+                var quantidadeDeAcertos = 0;
+
+                alternativas.each(function (index) {
+                    if (
+                        ($(this).find("input").is(":checked") && respostas[index] == "1") ||
+                        (!$(this).find("input").is(":checked") && respostas[index] == "0")
+                    ) {
+                        $(this).removeClass("incorreta").addClass("correta");
+                        quantidadeDeAcertos++;
+                    }
+                });
+
+                if (quantidadeDeAcertos == alternativas.length) {
+                    status = "correto";
+                } else {
+                    tentativa++;
+                    contexto.attr("data-tentativas", tentativa);
+                    if (tentativa <= limiteDeTentativas) {
+                        status = "tentativa";
+                    } else {
+                        contexto.find(".alternativas .alternativa:not(.correta)").addClass("incorreta");
+                        status = "incorreto";
+                    }
+                }
+
+                validacaoMultiplaEscolha(status);
+            }
+
+            //Lógica de atribuição visual do resultado da lógica de verificação
+            function validacaoMultiplaEscolha(status) {
+                if (status == "correto" || status == "incorreto") {
+                    contexto.addClass("validado");
+                    contexto.find(".alternativas input").attr("disabled", true);
+                    contexto.find(".alternativas label").attr("tabindex", "").off();
+                    contexto.find(".botao.confirmar").slideUp("slow");
+                    pagina.funcao.valida.itemMapeavel(idDoExercicio);
+                } else {
+                    contexto.attr("data-tentativas", tentativa);
+                }
+
+                contexto.find(".feedback > .container").hide();
+                contexto.find(".feedback ." + status).show();
+                !contexto.find(".feedback").is(":visible") ? contexto.find(".feedback").slideDown("slow") : "";
+            }
+
+            break;
+
+        //Exercício de verdadeiro ou falso
+        case "verdadeiro-ou-falso":
+            var botoes = contexto.find(".afirmacoes .afirmacao .botao");
+            var respostas = respostaCorreta.split(",");
+            var status;
+
+            //Lógica de verificação: acerto ou erro
+            if (tentativa <= limiteDeTentativas) {
+                var quantidadeDeAcertos = 0;
+
+                botoes.each(function (index) {
+                    if (
+                        ($(this).parents(".afirmacao").find("input").is(":checked") && respostas[index] == "1") ||
+                        (!$(this).parents(".afirmacao").find("input").is(":checked") && respostas[index] == "0")
+                    ) {
+                        $(this).parents(".afirmacao").removeClass("incorreta").addClass("correta");
+                        quantidadeDeAcertos++;
+                    }
+                });
+
+                if (quantidadeDeAcertos == botoes.length) {
+                    status = "correto";
+                } else {
+                    tentativa++;
+                    contexto.attr("data-tentativas", tentativa);
+                    if (tentativa <= limiteDeTentativas) {
+                        status = "tentativa";
+                    } else {
+                        contexto.find(".afirmacoes .afirmacao:not(.correta)").addClass("incorreta");
+                        status = "incorreto";
+                    }
+                }
+
+                validacaoVerdadeiroOuFalso(status);
+            }
+
+            //Lógica de atribuição visual do resultado da lógica de verificação
+            function validacaoVerdadeiroOuFalso(status) {
+                if (status == "correto" || status == "incorreto") {
+                    contexto.addClass("validado");
+                    contexto.find(".afirmacoes input").attr("disabled", true);
+                    contexto.find(".afirmacoes label").attr("tabindex", "").attr("title", "").off();
+                    contexto.find(".botao.confirmar").slideUp("slow");
+                    pagina.funcao.valida.itemMapeavel(idDoExercicio);
+                } else {
+                    contexto.attr("data-tentativas", tentativa);
+                }
+
+                contexto.find(".feedback > .container").hide();
+                contexto.find(".feedback ." + status).show();
+                !contexto.find(".feedback").is(":visible") ? contexto.find(".feedback").slideDown("slow") : "";
+            }
+
+            break;
+
+        //Exercício de campo de seleção
+        case "campo-de-selecao":
+            var campos = contexto.find(".enunciado .campo-selecao");
+            var respostas = respostaCorreta.split(",");
+            var status;
+
+            //Lógica de verificação: acerto ou erro
+            if (tentativa <= limiteDeTentativas) {
+                var quantidadeDeAcertos = 0;
+
+                campos.each(function (index) {
+                    if ($(this).find("select").val() == respostas[index]) {
+                        $(this).removeClass("incorreto").addClass("correto");
+                        quantidadeDeAcertos++;
+                    }
+                });
+
+                if (quantidadeDeAcertos == campos.length) {
+                    status = "correto";
+                } else {
+                    tentativa++;
+                    contexto.attr("data-tentativas", tentativa);
+                    if (tentativa <= limiteDeTentativas) {
+                        status = "tentativa";
+                    } else {
+                        contexto.find(".enunciado .campo-selecao:not(.correto)").addClass("incorreto");
+                        status = "incorreto";
+                    }
+                }
+
+                validacaoCampoSelecao(status);
+            }
+
+            //Lógica de atribuição visual do resultado da lógica de verificação
+            function validacaoCampoSelecao(status) {
+                if (status == "correto" || status == "incorreto") {
+                    contexto.addClass("validado");
+                    contexto.find(".enunciado .campo-selecao").each(function (index) {
+                        $(this).find("select").attr("disabled", true);
+                        $(this).find(".resposta").text(respostas[index]);
+                    });
+                    contexto.find(".botao.confirmar").slideUp("slow");
+                    pagina.funcao.valida.itemMapeavel(idDoExercicio);
+                } else {
+                    contexto.attr("data-tentativas", tentativa);
+                }
+
+                contexto.find(".feedback > .container").hide();
+                contexto.find(".feedback ." + status).show();
+                !contexto.find(".feedback").is(":visible") ? contexto.find(".feedback").slideDown("slow") : "";
+            }
+
+            break;
+        
+        //Exercício de campo de digitação
+        case "campo-de-digitacao":
+            var campos = contexto.find(".enunciado .campo-digitacao");
+            var respostas = respostaCorreta.split(",");
+            var status;
+
+            respostas.forEach(function (data, index) {
+                respostas[index] = data.toLowerCase();
+            });
+
+            //Lógica de verificação: acerto ou erro
+            if (tentativa <= limiteDeTentativas) {
+                var quantidadeDeAcertos = 0;
+
+                campos.each(function (index) {
+                    if ($(this).find("input").val().toLowerCase() == respostas[index]) {
+                        $(this).removeClass("incorreto").addClass("correto");
+                        quantidadeDeAcertos++;
+                    }
+                });
+
+                if (quantidadeDeAcertos == campos.length) {
+                    status = "correto";
+                } else {
+                    tentativa++;
+                    contexto.attr("data-tentativas", tentativa);
+                    if (tentativa <= limiteDeTentativas) {
+                        status = "tentativa";
+                    } else {
+                        contexto.find(".enunciado .campo-digitacao:not(.correto)").addClass("incorreto");
+                        status = "incorreto";
+                    }
+                }
+
+                validacaoCampoDigitacao(status);
+            }
+
+            //Lógica de atribuição visual do resultado da lógica de verificação
+            function validacaoCampoDigitacao(status) {
+                if (status == "correto" || status == "incorreto") {
+                    contexto.addClass("validado");
+                    contexto.find(".enunciado .campo-digitacao").each(function (index) {
+                        $(this).find("input").attr("disabled", true);
+                        $(this).find(".resposta").text(respostas[index]);
+                    });
+                    contexto.find(".botao.confirmar").slideUp("slow");
+                    pagina.funcao.valida.itemMapeavel(idDoExercicio);
+                } else {
+                    contexto.attr("data-tentativas", tentativa);
+                }
+
+                contexto.find(".feedback > .container").hide();
+                contexto.find(".feedback ." + status).show();
+                !contexto.find(".feedback").is(":visible") ? contexto.find(".feedback").slideDown("slow") : "";
+            }
+
+            break;
+    }
+}
+    
+pagina.funcao.valida.itemMapeavel = function (id) { //Valida o item mapeável solicitante
+    pagina.funcao.atualiza.dadosDaPagina(id);
+    pagina.funcao.atualiza.layoutDaPagina();
+}
+
+/*FUNÇÕES DE ATUALIZAÇÃO*/
+
+pagina.funcao.atualiza.layoutDaPagina = function () { //Atualiza o layout da página
+    /*Obtem os dados dos SCOs*/
+    var funcao, porcentagem, SCOs, idDoSCOAtual;
+    var idDaPaginaAtual = pagina.id;
+
+    if (pagina.dados.documentoPai) {
+        funcao = parent.curso.funcao.calcula;
+        porcentagem = parent.curso.dados.progresso.porcentagem;
+        SCOs = parent.curso.dados.progresso.status;
+        idDoSCOAtual = parent.sco.id;
+    } else {
+        funcao = curso.funcao.calcula;
+        porcentagem = curso.dados.progresso.porcentagem;
+        SCOs = curso.dados.progresso.status;
+        idDoSCOAtual = sco.id;
+    }
+
+    /*Configura a exibição da porcentagem de progresso do curso*/
+    funcao.porcentagemDeProgressoDoCurso();
+    $("nav #porcentagem").text(porcentagem + "%");
+    $("nav #barra-progresso .preenchimento").css("width", porcentagem + "%");
+
+    /*Verifica itens mapeáveis, páginas e SCOs validados*/
+    SCOs.forEach(function (paginas, index) {
+        var indiceDoSCO = index + 1;
+
+        paginas.forEach(function (itens, index) {
+            var indiceDaPagina = index + 1;
+            var quantidadeDeItens = itens.length;
+            var quantidadeDeItensValidados = 0;
+
+            //Verifica os itens validados
+            itens.forEach(function (status, index) {
+                var indiceDoItem = index + 1;
+                if (status == "1") {
+                    quantidadeDeItensValidados++;
+                    $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ") .item-mapeavel:nth-child(" + indiceDoItem + ")").addClass("validado");
+                }
+            });
+
+            //Valida a página se todos os seus itens mapeáveis foram validados
+            if (quantidadeDeItensValidados == quantidadeDeItens) {
+                $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina:nth-child(" + indiceDaPagina + ")").addClass("validada");
+            }
+        });
+
+        //Valida o SCO se todas as suas páginas foram validadas
+        var quantidadeDePaginas = $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina").length;
+        var quantidadeDePaginasValidadas = $("nav .sco:nth-child(" + indiceDoSCO + ") .pagina.validada").length;
+        if (quantidadeDePaginasValidadas == quantidadeDePaginas) {
+            $("nav .sco:nth-child(" + indiceDoSCO + ")").addClass("validado");
+        }
+    });
+
+    /*Marca SCO e página atuais*/
+    $("nav .sco:nth-child(" + idDoSCOAtual + ")").addClass("atual");
+    $("nav .sco:nth-child(" + idDoSCOAtual + ") .pagina:nth-child(" + idDaPaginaAtual + ")").addClass("atual");
+}
+
+pagina.funcao.atualiza.dadosPersonalizados = function (dados) { //Atualiza os dados personalizados do curso
+    pagina.dados.personalizados = dados;
+
+    if (pagina.dados.documentoPai) {
+        parent.curso.funcao.atualiza.dadosPersonalizados(pagina.dados.personalizados); //Função localizada no arquivo curso.js
+    } else {
+        curso.funcao.atualiza.dadosPersonalizados(pagina.dados.personalizados); //Função localizada no arquivo curso.js
+    }
+    
+    pagina.funcao.atualiza.dadosDaPagina("");
+}

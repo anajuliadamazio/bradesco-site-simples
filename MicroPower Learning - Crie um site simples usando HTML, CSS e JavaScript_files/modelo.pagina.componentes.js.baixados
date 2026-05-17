@@ -1,0 +1,6 @@
+$(document).ready(function () {
+    /*BOTÃO DE DESTAQUE*/
+    $(".layout .componente.botao-destaque > .componente.botao").click(function () {
+        $(this).parents(".componente.botao-destaque").toggleClass("ativo");
+    });
+});

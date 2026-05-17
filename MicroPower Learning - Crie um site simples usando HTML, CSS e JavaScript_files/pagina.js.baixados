@@ -1,0 +1,504 @@
+var pagina = {
+    id: null, //Id da página
+    titulo: null, //Título da página
+    arquivo: null, //Arquivo html da página
+    dados: {
+        navegador: null, //Informa que o navegador é desktop ou mobile
+        documentoPai: null, //Informa se o documento html possui um documento pai
+        pontoDeParada: null, //Ponto de parada da página
+        layoutsDeConteudo: null, //Layouts de conteúdo
+        itensMapeaveis: {
+            referencias: null, //Array de objetos com as referências dos itens mapeáveis
+            elementos: null, //Elementos html mapeáveis
+            quantidade: null //Quantidade de itens mapeáveis
+        },
+        progresso: {
+            status: null, //Array de status de progresso da página
+            porcentagem: null //Porcentagem de progresso da página
+        },
+        personalizados: null, //Dados personalizados do curso
+        paraOSCO: null //Objeto de status da página para o SCO
+    },
+    funcao: { //Funções da página
+        inicializaPagina: null,
+        verifica: {
+            possuiDocumentoPai: null,
+            navegador: null,
+            rolagemDePagina: null //Função localizada no arquivo modelo.pagina.controles.js
+        },
+        obtem: {
+            idDaPagina: null,
+            tituloDaPagina: null,
+            arquivoDaPagina: null,
+            pontoDeParada: null,
+            dadosDaPagina: null,
+            nomeDoAluno: null,
+            layoutsDeConteudo: null,
+            referenciasDosItensMapeaveis: null,
+            elementosMapeaveis: null,
+            quantidadeDeItensMapeaveis: null,
+            dadosDosItensDaPagina: null,
+            statusDeProgressoDaPagina: null,
+            objetoDeDadosParaOSCO: null,
+            dadosPersonalizados: null //Função localizada no arquivo modelo.pagina.controles.js
+        },
+        interface: { //Funções localizadas no arquivo modelo.pagina.controles.js
+            abreMenu: null,
+            fechaMenu: null,
+            acessaItem: null,
+            abreModal: null,
+            fechaModal: null,
+            acessibilidade: {
+                acessaConteudo: null,
+                acessaBotoesDeNavegacao: null
+            }
+        },
+        constroi: { //Funções localizadas no arquivo modelo.pagina.construtores.js
+            layoutDaPagina: null,
+            cabecalho: null,
+            menu: null,
+            rodape: null,
+            elementosPersonalizados: null
+        },
+        configura: {
+            ambiente: null,
+            pagina: null,
+            cliqueToque: null,
+            bloqueioDasFerramentasDoDesenvolvedor: null,
+            elementosMapeaveis: null, //Função localizada no arquivo modelo.pagina.controles.js
+            exercicio: null, //Função localizada no arquivo modelo.pagina.controles.js
+            botoesDeNavegacao: null
+        },
+        calcula: {
+            porcentagemDeProgressoDaPagina: null
+        },
+        valida: { //Funções localizadas no arquivo modelo.pagina.controles.js
+            itemMapeavel: null,
+            exercicio: null
+        },
+        atualiza: {
+            pontoDeParada: null,
+            dadosPersonalizados: null, //Função localizada no arquivo modelo.pagina.controles.js
+            statusDeProgressoDaPagina: null,
+            layoutDaPagina: null, //Função localizada no arquivo modelo.pagina.controles.js
+            dadosDaPagina: null
+        }
+    }
+}
+
+/*FUNÇÃO DE INICIALIZAÇÃO DA PÁGINA*/
+
+$(document).ready(function() {
+    pagina.funcao.configura.ambiente();
+    pagina.funcao.inicializaPagina();
+});
+
+pagina.funcao.inicializaPagina = function () { //Carrega dados e realiza configurações para a inicialização da página
+
+    //Carregamento de dados e configuração da página
+    pagina.funcao.obtem.dadosDaPagina();
+    pagina.funcao.obtem.dadosDosItensDaPagina();
+    pagina.funcao.obtem.statusDeProgressoDaPagina();
+    pagina.funcao.configura.pagina();
+
+    //Atualização dos dados da página
+    pagina.funcao.atualiza.dadosDaPagina("pagina");
+
+    //Criação dinâmica de elementos
+    pagina.funcao.constroi.layoutDaPagina();
+
+    //Atualiza o layout da página
+    pagina.funcao.atualiza.layoutDaPagina();
+
+}
+
+/*FUNÇÕES DE VERIFICAÇÃO*/
+
+pagina.funcao.verifica.possuiDocumentoPai = function () { //Verifica se a página é independente ou se está abrindo dentro de outro documento html
+    pagina.dados.documentoPai = window.location.href != window.parent.location.href;
+    return pagina.dados.documentoPai;
+}
+
+pagina.funcao.verifica.navegador = function () { //Verifica se o aluno está acessando o curso de um dispositivo mobile
+    if (
+        navigator.userAgent.match(/Phone/i) ||
+        navigator.userAgent.match(/DROID/i) ||
+        navigator.userAgent.match(/Android/i) ||
+        navigator.userAgent.match(/webOS/i) ||
+        navigator.userAgent.match(/iPhone/i) ||
+        navigator.userAgent.match(/iPod/i) ||
+        navigator.userAgent.match(/BlackBerry/) || 
+        navigator.userAgent.match(/Windows Phone/i) || 
+        navigator.userAgent.match(/ZuneWP7/i) || 
+        navigator.userAgent.match(/IEMobile/i) ||
+        navigator.userAgent.match(/Tablet/i) ||
+        navigator.userAgent.match(/iPad/i) ||
+        navigator.userAgent.match(/Kindle/i) ||
+        navigator.userAgent.match(/Playbook/i) ||
+        navigator.userAgent.match(/Nexus/i) ||
+        navigator.userAgent.match(/Xoom/i) ||
+        navigator.userAgent.match(/SM-N900T/i) ||
+        navigator.userAgent.match(/GT-N7100/i) ||
+        navigator.userAgent.match(/SAMSUNG-SGH-I717/i) ||
+        navigator.userAgent.match(/SM-T330NU/i)
+    ) {
+        pagina.dados.navegador = "mobile";
+    } else {
+        pagina.dados.navegador = "desktop";
+    }
+
+    return pagina.dados.navegador;
+}
+
+/*FUNÇÕES DE OBTENÇÃO DE DADOS*/
+
+pagina.funcao.obtem.dadosDaPagina = function () { //Obtem os dados da página
+    pagina.funcao.obtem.pontoDeParada();
+    pagina.funcao.obtem.arquivoDaPagina();
+    pagina.funcao.obtem.idDaPagina();
+    pagina.funcao.obtem.tituloDaPagina();
+}
+
+pagina.funcao.obtem.idDaPagina = function () { //Obtem o id da página, a partir do objeto de estrutura do curso
+    if (pagina.dados.documentoPai) {
+        parent.curso.info.estrutura.SCOs[parent.sco.id - 1].paginas.forEach(function (data, index) {
+            data.arquivo == pagina.arquivo ? pagina.id = index + 1 : "";
+        });
+    } else {
+        curso.info.estrutura.SCOs[sco.id - 1].paginas.forEach(function (data, index) {
+            data.arquivo == pagina.arquivo ? pagina.id = index + 1 : "";
+        });
+    }
+
+    return pagina.id;
+}
+
+pagina.funcao.obtem.tituloDaPagina = function () { //Obtem o título da página, a partir do objeto de estrutura do curso
+    if (pagina.dados.documentoPai) {
+        parent.curso.info.estrutura.SCOs[parent.sco.id - 1].paginas.forEach(function (data, index) {
+            index == pagina.id - 1 ? pagina.titulo = data.titulo : "";
+        });
+    } else {
+        curso.info.estrutura.SCOs[sco.id - 1].paginas.forEach(function (data, index) {
+            index == pagina.id - 1 ? pagina.titulo = data.titulo : "";
+        });
+    }
+
+    return pagina.titulo;
+}
+
+pagina.funcao.obtem.arquivoDaPagina = function () { //Obtem o arquivo html da página, a partir da referência do ponto de parada
+    var arquivo = pagina.dados.pontoDeParada.split("#");
+    pagina.arquivo = arquivo[0];
+}
+
+pagina.funcao.obtem.pontoDeParada = function () { //Obtem o ponto de parada da página, a partir da url do navegador
+    var url = window.location.href;
+    var urlSeparada = url.split("/");
+    pagina.dados.pontoDeParada = urlSeparada[urlSeparada.length - 1];
+}
+
+pagina.funcao.obtem.dadosDosItensDaPagina = function () { //Obtem os dados dos itens da página
+    pagina.funcao.obtem.layoutsDeConteudo();
+    pagina.funcao.obtem.referenciasDosItensMapeaveis();
+    pagina.funcao.obtem.elementosMapeaveis();
+    pagina.funcao.obtem.quantidadeDeItensMapeaveis();
+}
+
+pagina.funcao.obtem.nomeDoAluno = function () { //Obtem o nome do aluno no LMS
+    var resultado;
+
+    if (pagina.dados.documentoPai) {
+        resultado = parent.curso.funcao.obtem.nomeDoAluno();
+    } else {
+        resultado = curso.funcao.obtem.nomeDoAluno();
+    }
+
+    var temp = resultado.split(",");
+    var nomes = temp[1].split(" ");
+    var nomeDoAluno = nomes[1];
+    
+    return(nomeDoAluno);
+}
+
+pagina.funcao.obtem.layoutsDeConteudo = function () { //Obtem os elementos html que são layouts de conteúdo
+    pagina.dados.layoutsDeConteudo = $("section.layout, article.layout");
+}
+
+pagina.funcao.obtem.referenciasDosItensMapeaveis = function () { //Obtem o array de referências dos itens mapeáveis da página, a partir do objeto de estrutura do curso
+    if (pagina.dados.documentoPai) {
+        pagina.dados.itensMapeaveis.referencias = parent.curso.info.estrutura.SCOs[parent.sco.id - 1].paginas[pagina.id - 1].itensMapeaveis;
+    } else {
+        pagina.dados.itensMapeaveis.referencias = curso.info.estrutura.SCOs[sco.id - 1].paginas[pagina.id - 1].itensMapeaveis;
+    }
+}
+
+pagina.funcao.obtem.elementosMapeaveis = function () { //Obtem o array de elementos html mapeáveis, a partir do array de referências dos itens mapeáveis
+    pagina.dados.itensMapeaveis.elementos = [];
+
+    if (pagina.dados.itensMapeaveis.referencias != null) {
+        pagina.dados.itensMapeaveis.referencias.forEach(function (data) {
+            pagina.dados.itensMapeaveis.elementos.push($("#" + data.id));
+        });
+    }
+
+    return pagina.dados.itensMapeaveis.elementos;
+}
+
+pagina.funcao.obtem.quantidadeDeItensMapeaveis = function () { //Obtem a quantidade de itens mapeáveis, a partir do array de referências dos itens mapeáveis
+    if (pagina.dados.itensMapeaveis.referencias != null) {
+        pagina.dados.itensMapeaveis.quantidade = pagina.dados.itensMapeaveis.referencias.length;
+    } else {
+        pagina.dados.itensMapeaveis.quantidade = 0;
+    }
+    return pagina.dados.itensMapeaveis.quantidade;
+}
+
+pagina.funcao.obtem.statusDeProgressoDaPagina = function () { //Obtem o array de status de progresso da página, a partir do array de status de progresso do SCO
+    if (pagina.dados.documentoPai) {
+        pagina.dados.progresso.status = parent.sco.dados.progresso.status[pagina.id - 1];
+    } else {
+        pagina.dados.progresso.status = sco.dados.progresso.status[pagina.id - 1];
+    }
+    pagina.funcao.calcula.porcentagemDeProgressoDaPagina();
+    return pagina.dados.progresso.status;
+}
+
+pagina.funcao.obtem.objetoDeDadosParaOSCO = function () { //Obtem o objeto de dados da página para atualização dos dados do SCO
+    pagina.dados.paraOSCO = {
+        id: pagina.id,
+        status: pagina.dados.progresso.status,
+        arquivo: pagina.dados.pontoDeParada
+    };
+    return pagina.dados.paraOSCO;
+}
+
+/*FUNÇÕES DE CONFIGURAÇÃO*/
+
+pagina.funcao.configura.ambiente = function () { //Configura o ambiente de dados antes que a página seja configurada
+    pagina.funcao.verifica.possuiDocumentoPai() ? "" : initCourse();
+    pagina.funcao.configura.bloqueioDasFerramentasDoDesenvolvedor();
+    pagina.funcao.verifica.navegador();
+}
+
+pagina.funcao.configura.pagina = function () { //Configura a página para que o aluno possa acessar o conteúdo
+    pagina.funcao.configura.cliqueToque();
+    pagina.funcao.configura.elementosMapeaveis();
+    pagina.funcao.configura.botoesDeNavegacao();
+}
+
+pagina.funcao.configura.cliqueToque = function () { //Substitui as palavras "clique" por "toque", caso o aluno esteja acessando o curso de um dispositivo mobile
+    if (pagina.dados.navegador == "mobile") {
+        $(".layout .componente.clique-toque").each(function() {
+            var texto = $(this).text();
+            var novoTexto;
+    
+            switch (texto) {
+                case "Clique": novoTexto = "Toque"; break;
+                case "clique": novoTexto = "toque"; break;
+                case "Clicar": novoTexto = "Tocar"; break;
+                case "clicar": novoTexto = "tocar"; break;
+                case "Clicando": novoTexto = "Tocando"; break;
+                case "clicando": novoTexto = "tocando"; break;
+            }
+
+            $(this).text(novoTexto);
+        });
+    }
+}
+
+pagina.funcao.configura.bloqueioDasFerramentasDoDesenvolvedor = function () { //Impede o acesso às Ferramentas do Desenvolvedor, bloqueando as teclas de atalho e o botão direito do mouse
+    if (pagina.dados.documentoPai) {
+
+        function disabledEvent(e) { //Desabilita o comportamento padrão
+            if (e.stopPropagation) { e.stopPropagation(); } 
+            else if (window.event) { window.event.cancelBubble = true; }
+            e.preventDefault();
+            return false;
+        }
+
+        if (window.navigator.userAgent.indexOf("Mac") != -1) { //Se o Sistema Operacional for Mac
+            if (navigator.userAgent.match(/Safari/g)) { //Se o navegador for Safari
+                $(document).keydown(function (e) { //Bloqueia os seguintes comandos
+                    if (
+                        (e.metaKey && e.shiftKey && e.keyCode == 67) || //Command + Shift + C
+                        (e.metaKey && e.altKey && e.keyCode == 67) || //Command + Opt + C
+                        (e.metaKey && e.altKey && e.keyCode == 73) || //Command + Opt + I
+                        (e.metaKey && e.altKey && e.keyCode == 85) //Command + Opt + U
+                    ) { disabledEvent(e); }
+                });
+            }
+            if (navigator.userAgent.match(/Chrome/g)) { //Se o navegador for Chrome pra Mac
+                $(document).keydown(function (e) { //Bloqueia os seguintes comandos
+                    if (
+                        (e.metaKey && e.shiftKey && e.keyCode == 67) || //Command + Shift + C
+                        (e.metaKey && e.altKey && e.keyCode == 67) || //Command + Opt + C
+                        (e.metaKey && e.altKey && e.keyCode == 73) || //Command + Opt + I
+                        (e.metaKey && e.altKey && e.keyCode == 74) || //Command + Opt + J
+                        (e.metaKey && e.altKey && e.keyCode == 85) //Command + Opt + U
+                     ) { disabledEvent(e); }
+                });
+            }
+        } else { //Se o Sistema Operacional for diferente de Mac
+            if (navigator.userAgent.match(/Chrome/g)) { //Se o navegador for Chrome
+                $(document).keydown(function (e) { //Bloqueia os seguintes comandos
+                    if (
+                        (e.ctrlKey && e.shiftKey && e.keyCode == 67) || //Ctrl + Shift + C
+                        (e.ctrlKey && e.shiftKey && e.keyCode == 73) || //Ctrl + Shift + I
+                        (e.ctrlKey && e.shiftKey && e.keyCode == 74) || //Ctrl + Shift + J
+                        (e.ctrlKey && e.keyCode == 85) //Ctrl + U
+                    ) { disabledEvent(e); }
+                });
+            }
+            if (navigator.userAgent.match(/Edge/g) || navigator.userAgent.match(/Trident/g)) { //Se o navegador for Internet Explorer ou Edge
+                $(document).keydown(function (e) { //Bloqueia os seguintes comandos
+                    if (e.ctrlKey && e.keyCode == 85) { disabledEvent(e); } //Ctrl + U
+                });
+            }
+            if (navigator.userAgent.match(/Firefox/g)) { //Se o navegador for Firefox
+                $(document).keydown(function (e) { //Bloqueia os seguintes comandos
+                    if (
+                        (e.ctrlKey && e.shiftKey && e.keyCode == 73) || //Ctrl + Shift + I
+                        (e.ctrlKey && e.shiftKey && e.keyCode == 74) || //Ctrl + Shift + J
+                        (e.ctrlKey && e.shiftKey && e.keyCode == 75) || //Ctrl + Shift + K
+                        (e.ctrlKey && e.shiftKey && e.keyCode == 81) || //Ctrl + Shift + Q
+                        (e.ctrlKey && e.shiftKey && e.keyCode == 83) || //Ctrl + Shift + S
+                        (e.ctrlKey && e.keyCode == 85) || //Ctrl + U
+                        (e.shiftKey && e.keyCode == 116) || //Shift + F5
+                        (e.shiftKey && e.keyCode == 118) //Shift + F7
+                    ) { disabledEvent(e); }
+                });
+            }
+        }
+        
+        //Bloqueia o F12
+        $(document).keydown(function (e) { e.keyCode == 123 ? disabledEvent(e) : ""; });
+
+        //Bloqueia o botão direito do mouse
+        $(document).contextmenu(function (e) { e.preventDefault(); });
+    }
+}
+
+pagina.funcao.configura.botoesDeNavegacao = function () { //Configura a exibição e a referência de link dos botões de navegação
+    var idDaPaginaAtual, idDaProximaPagina, idDaPaginaAnterior;
+    var idDoSCOAtual, idDoProximoSCO, idDoSCOAnterior;
+    var quantidadeDeSCOs, quantidadeDePaginasDoSCOAnterior, quantidadeDePaginasDoSCOAtual;
+
+    var idDaPaginaAtual = pagina.id;
+    var idDaProximaPagina = idDaPaginaAtual + 1;
+    var idDaPaginaAnterior = idDaPaginaAtual - 1;
+
+    pagina.dados.documentoPai ? idDoSCOAtual = parent.sco.id : idDoSCOAtual = sco.id;
+    idDoProximoSCO = idDoSCOAtual + 1;
+    idDoSCOAnterior = idDoSCOAtual - 1;
+    
+    if (pagina.dados.documentoPai) {
+        quantidadeDeSCOs = parent.curso.dados.SCOs.quantidade;
+        idDoSCOAnterior != 0 ? quantidadeDePaginasDoSCOAnterior = parent.curso.info.estrutura.SCOs[idDoSCOAnterior - 1].paginas.length : "";
+        quantidadeDePaginasDoSCOAtual = parent.sco.dados.paginas.quantidade;
+    } else {
+        quantidadeDeSCOs = curso.dados.SCOs.quantidade;
+        idDoSCOAnterior != 0 ? quantidadeDePaginasDoSCOAnterior = curso.info.estrutura.SCOs[idDoSCOAnterior - 1].paginas.length : "";
+        quantidadeDePaginasDoSCOAtual = sco.dados.paginas.quantidade;
+    }
+
+    if ($("#voltar").length != 0) {
+        if (idDoSCOAtual == 1 && idDaPaginaAtual == 1) { //Se é a primeira página do curso
+            $("#voltar").hide();
+        } else {
+            var arquivoDestino;
+            if (idDoSCOAtual != 1 && idDaPaginaAtual == 1) { //Se é a primeira página de um SCO, que não o primeiro
+                if (pagina.dados.documentoPai) {
+                    $("#voltar").attr("href", "javascript: parent.previous()"); //Função localizada no arquivo scorm.interface.js
+                } else {
+                    var pastaDoSCO = curso.info.estrutura.SCOs[idDoSCOAnterior - 1].pasta;
+                    arquivoDestino = curso.info.estrutura.SCOs[idDoSCOAnterior - 1].paginas[quantidadeDePaginasDoSCOAnterior - 1].arquivo;
+                    $("#voltar").attr("href", "../../" + pastaDoSCO + "/pags/" + arquivoDestino);
+                }
+            } else { //Demais páginas
+                if (pagina.dados.documentoPai) {
+                    arquivoDestino = parent.curso.info.estrutura.SCOs[idDoSCOAtual - 1].paginas[idDaPaginaAnterior - 1].arquivo;
+                } else {
+                    arquivoDestino = curso.info.estrutura.SCOs[idDoSCOAtual - 1].paginas[idDaPaginaAnterior - 1].arquivo;
+                }
+                $("#voltar").attr("href", arquivoDestino);
+            }
+        }
+    }
+
+    if ($("#avancar").length != 0) {
+        if (idDoSCOAtual == quantidadeDeSCOs && idDaPaginaAtual == quantidadeDePaginasDoSCOAtual) { //Se é a última página do curso
+            $("#avancar").hide();
+        } else {
+            var arquivoDestino;
+            if (idDoSCOAtual != quantidadeDeSCOs && idDaPaginaAtual == quantidadeDePaginasDoSCOAtual) { //Se é a última página de um SCO, que não o último
+                if (pagina.dados.documentoPai) {
+                    $("#avancar").attr("href", "javascript: parent.forward()"); //Função localizada no arquivo scorm.interface.js
+                } else {
+                    var pastaDoSCO = curso.info.estrutura.SCOs[idDoProximoSCO - 1].pasta;
+                    arquivoDestino = curso.info.estrutura.SCOs[idDoProximoSCO - 1].paginas[0].arquivo;
+                    $("#avancar").attr("href", "../../" + pastaDoSCO + "/pags/" + arquivoDestino);
+                }
+            } else { //Demais páginas
+                if (pagina.dados.documentoPai) {
+                    arquivoDestino = parent.curso.info.estrutura.SCOs[idDoSCOAtual - 1].paginas[idDaProximaPagina - 1].arquivo;
+                } else {
+                    arquivoDestino = curso.info.estrutura.SCOs[idDoSCOAtual - 1].paginas[idDaProximaPagina - 1].arquivo;
+                }
+                $("#avancar").attr("href", arquivoDestino);
+            }
+        }
+    }
+
+    if ($("#concluir-curso") != 0) {
+        idDoSCOAtual == quantidadeDeSCOs && idDaPaginaAtual == quantidadeDePaginasDoSCOAtual ? $("#concluir-curso").show() : "";
+    }
+}
+
+/*FUNÇÃO DE CÁLCULO*/
+
+pagina.funcao.calcula.porcentagemDeProgressoDaPagina = function () { //Calcula a porcentagem de progresso da página
+    var contadorDeProgresso = 0;
+    var quantidadeDeItens;
+	var porcentagem;
+
+	pagina.dados.progresso.status.forEach(function (data) {
+        data == "1" ? contadorDeProgresso++ : "";
+    });
+    
+    pagina.dados.itensMapeaveis.quantidade != 0 ? quantidadeDeItens = pagina.dados.itensMapeaveis.quantidade : quantidadeDeItens = 1;
+
+	contadorDeProgresso != 0 ? porcentagem = (contadorDeProgresso / quantidadeDeItens) * 100 : porcentagem = 0;
+	pagina.dados.progresso.porcentagem = Math.floor(porcentagem);
+	return pagina.dados.progresso.porcentagem;
+}
+
+/*FUNÇÕES DE ATUALIZAÇÃO DE DADOS*/
+
+pagina.funcao.atualiza.dadosDaPagina = function (id) { //Atualiza todos os dados da página e chama a função de atualização de dados do SCO
+    pagina.funcao.atualiza.statusDeProgressoDaPagina(id);
+    pagina.funcao.obtem.objetoDeDadosParaOSCO();
+    
+    if (pagina.dados.documentoPai) {
+        parent.sco.funcao.atualiza.dadosDoSCO(pagina.dados.paraOSCO); //Função localizada no arquivo sco.js
+    } else {
+        sco.funcao.atualiza.dadosDoSCO(pagina.dados.paraOSCO); //Função localizada no arquivo sco.js
+    }
+    
+    pagina.funcao.atualiza.layoutDaPagina(); //Função localizada no arquivo modelo.pagina.controles.js
+}
+
+pagina.funcao.atualiza.pontoDeParada = function (id) { //Atualiza o ponto de parada da página
+    pagina.dados.pontoDeParada = pagina.arquivo + "#" + id;
+}
+
+pagina.funcao.atualiza.statusDeProgressoDaPagina = function (id) { //Atualiza o array de status de progresso da página
+    if (id == "pagina" && pagina.dados.progresso.status.length == 1) {
+        pagina.dados.progresso.status[0] = "1"
+    } else if (id != "") {
+        pagina.dados.itensMapeaveis.referencias.forEach(function (data, index) {
+            data.id == id ? pagina.dados.progresso.status[index] = "1" : "";
+        });
+    }
+    pagina.funcao.calcula.porcentagemDeProgressoDaPagina();
+}

@@ -1,0 +1,269 @@
+$(document).ready(function () {
+    /*EXIBE NOME DO ALUNO*/
+    $(".componente.nome-aluno").each(function () {
+        var nomeDoAluno = pagina.funcao.obtem.nomeDoAluno();
+        var temp = nomeDoAluno.split("");
+        var nomeDoAlunoTratado = "";
+
+        temp.forEach(function (caracter, indice) {
+            indice > 0 ? nomeDoAlunoTratado += caracter.toLowerCase() : nomeDoAlunoTratado += caracter.toUpperCase();
+        });
+
+        $(this).text(nomeDoAlunoTratado);
+    });
+
+    /*VÍDEO*/
+    $(".componente.video").mousemove(function () {
+        $(this).find(".video-controls").addClass("visivel");
+        window.setTimeout(exibeControlesDeVideo, 2500);
+    }).on("focus", ".video-controls", function () {
+        $(this).addClass("visivel");
+        window.setTimeout(exibeControlesDeVideo, 2500);
+    });
+
+    function exibeControlesDeVideo() {
+        $(".componente.video .video-controls.visivel").removeClass("visivel");
+    }
+
+    /*CARROSSEL ILUSTRATIVO*/
+    if ($(".layout .componente.carrossel-ilustrativo").length != 0) {
+
+        $(".layout .componente.carrossel-ilustrativo").each(function () {
+            $(this).find(".container-imagens .imagem:first-child").addClass("visivel");
+            var quantidadeDeImagens = $(this).find(".container-imagens .imagem").length;
+            for(i = 1; i <= quantidadeDeImagens; i++) {
+                $(this).find(".timers").append("<div class='timer'><div class='progresso'></div></div>");
+            }
+            $(this).find(".timers .timer:first-child").addClass("ativo");
+        });
+
+        window.setInterval(rodaCarrosselIlustrativo, 3000);
+        
+        function rodaCarrosselIlustrativo() {
+            $(".layout .componente.carrossel-ilustrativo").each(function () {
+                var indice = $(this).find(".container-imagens .imagem.visivel").index();
+                var quantidadeDeImagens = $(this).find(".container-imagens .imagem").length;
+                
+                indice += 2;
+                $(this).find(".container-imagens .imagem").removeClass("visivel");
+                $(this).find(".timers .timer").removeClass("ativo");
+
+                indice > quantidadeDeImagens ? indice = 1 : "";
+                $(this).find(".container-imagens .imagem:nth-child(" + indice + ")").addClass("visivel");
+                $(this).find(".timers .timer:nth-child(" + indice + ")").addClass("ativo");
+            });
+        }
+    }
+
+    /*ABRE MODAL*/
+    $(".layout .componente.abre-modal").click(function () {
+        $(this).attr("data-solicitante-modal", true);
+        pagina.funcao.interface.abreModal($(this));
+    });
+
+    /*CONTADOR DE ELEMENTOS*/
+    $(".layout .componente.contador-elementos .unidade-contagem").each(function (index) {
+        $(this).attr("aria-label", "Item " + (index + 1));
+    });
+
+    /*CONTAINER DE TEXTOS INTERATIVOS*/
+    $(".layout .componente.container.textos-interativos .texto-interativo").click(function() {
+        var contexto = "#" + $(this).parents(".componente.container.textos-interativos").data("contexto-interacao");
+        $(contexto).prev(".componente.orientacao").slideUp("slow");
+
+        var dataId = $(this).data("id");
+        var tipoDeInteracao;
+
+        if ($(contexto).hasClass("itens-complementares-alternaveis")) {
+            tipoDeInteracao = "itens-complementares-alternaveis";
+        } else if ($(contexto).hasClass("itens-complementares")) {
+            tipoDeInteracao = "itens-complementares";
+        } else {
+            tipoDeInteracao = "itens-independentes";
+        }
+
+        switch(tipoDeInteracao) {
+            case "itens-complementares-alternaveis":
+                $(this).toggleClass("selecionado");
+                $(this).addClass("visitado");
+                $(contexto + " .item-interacao[data-id='" + dataId + "']").toggleClass("visivel");
+                break;
+            case "itens-complementares":
+                $(this).parents(".componente.container.textos-interativos").find(".texto-interativo").removeClass("selecionado");
+                $(this).addClass("selecionado visitado");
+                $(contexto + " .item-interacao[data-id='" + dataId + "']").addClass("visivel");
+                break;
+            case "itens-independentes":
+                $(this).parents(".componente.container.textos-interativos").find(".texto-interativo").removeClass("selecionado");
+                $(this).addClass("selecionado visitado");
+                $(contexto + " .item-interacao").removeClass("visivel");
+                $(contexto + " .item-interacao[data-id='" + dataId + "']").addClass("visivel");
+                break;
+        }
+    });
+
+    /*BOTÃO DE DESTAQUE*/
+    $(".layout .componente.botao-destaque > .componente.botao").click(function () {
+        $(this).toggleClass("desabilitado");
+        $(this).parents(".componente.botao-destaque").prev(".componente.orientacao").slideUp("slow");
+        $(this).next(".conteudo").stop().slideToggle("slow", function () {
+            $(this).focus();
+        });
+    });
+
+    /*IMAGEM ESTRUTURAL COM LEGENDA INTERATIVA*/
+    $(".layout .componente.container.imagens-estruturais .componente.imagem-estrutural.legenda-interativa").click(function () {
+        $(this).parents(".componente.container.imagens-estruturais").prev(".componente.orientacao").slideUp("slow");
+        $(this).toggleClass("selecionada");
+        $(this).find(".legenda").focus();
+    });
+
+    /*BOTÕES SWITCH*/
+    $(".layout .componente.botoes-switch tbody td:first-child .botao").click(function () {
+        $(this).parents(".componente.botoes-switch").prev(".componente.orientacao").slideUp("slow");
+        $(this).parents("tr").toggleClass("selecionado").find(".conteudo").focus();
+    });
+
+    /*ACORDEON*/
+    $(".layout .componente.acordeon .titulo-item .titulo").each(function () {
+        var texto = $(this).text();
+        $(this).parents(".item").find(".titulo.elemento-acessibilidade").append(texto);
+    });
+    $(".layout .componente.acordeon .titulo-item").click(function() {
+        var contexto = $(this).parents(".componente.acordeon");
+        var item = $(this).parents(".item");
+        contexto.prev(".componente.orientacao").slideUp("slow");
+        item.addClass("visitado");
+
+        if (contexto.hasClass("itens-complementares-alternaveis")) {
+            $(this).next(".conteudo-item").stop().slideToggle("slow").focus();
+            item.toggleClass("selecionado");
+        } else if (contexto.hasClass("itens-complementares")) {
+            $(this).next(".conteudo-item").slideDown("slow").focus();
+            item.addClass("selecionado");
+        } else {
+            $(this).next(".conteudo-item").stop().slideDown("slow").focus();
+            item.addClass("selecionado");
+            item.siblings().removeClass("selecionado").find(".conteudo-item").slideUp("slow");
+        }
+    });
+
+    /*TABELA INTERATIVA*/
+    $(".layout .componente.tabela-conteudo.interativa").each(function () {
+        var contexto = $(this);
+        var quantidadeDeItens = $(this).find(".conteudo .item").length;
+        $(this).find("thead .titulo").each(function (index) {
+            $(this).attr("data-id", index);
+        });
+        if ($(this).hasClass("painel-vertical")) {
+            $(this).find("tbody .titulo").each(function (index) {
+                $(this).attr("data-id", index);
+            });
+        }
+        $(this).find(".conteudo .item").each(function (index) {
+            $(this).attr("data-id", index);
+            $(this).find(".navegacao.elemento-acessibilidade").append("<p>Navegação:</p><ul class='botoes'></ul>");
+            index != 0 ? $(this).find(".navegacao.elemento-acessibilidade .botoes").append("<li class='voltar-item' data-id='" + (index - 1) + "' tabindex='0'>Ir para o item anterior</li>") : "";
+            index != quantidadeDeItens - 1 ? $(this).find(".navegacao.elemento-acessibilidade .botoes").append("<li class='avancar-item' data-id='" + (index + 1) + "' tabindex='0'>Ir para o próximo item</li>") : "";
+            index == quantidadeDeItens - 1 ? $(this).find(".navegacao.elemento-acessibilidade .botoes").append("<li class='atalho-saida' tabindex='0'>Sair da tabela interativa</li>") : "";
+            $(this).find(".navegacao.elemento-acessibilidade .voltar-item, .navegacao.elemento-acessibilidade .avancar-item").click(function () {
+                var dataId = $(this).data("id");
+                if (contexto.find("thead .titulo[data-id='" + dataId + "']").is(":visible")) {
+                    contexto.find("thead .titulo[data-id='" + dataId + "']").focus();
+                } else {
+                    contexto.find("tbody .titulo[data-id='" + dataId + "']").focus();
+                }
+            });
+            $(this).find(".navegacao.elemento-acessibilidade .atalho-saida").click(function () {
+                contexto.next(".componente.elemento-acessibilidade").focus();
+            });
+        });
+        $(this).find(".titulo").click(function () {
+            var dataId = $(this).data("id");
+            contexto.prev(".componente.orientacao").slideUp("slow");
+            contexto.find(".conteudo .componente.orientacao").hide();
+            contexto.find(".titulo").removeClass("selecionado");
+            contexto.find(".titulo[data-id='" + dataId + "']").addClass("visitado selecionado");
+            contexto.find(".conteudo .item").removeClass("visivel");
+            contexto.find(".conteudo .item[data-id='" + dataId + "']").addClass("visivel").focus();
+        });
+    });
+
+    /*CARROSSEL ESTRUTURAL*/
+    $(".layout .componente.carrossel-estrutural").each(function () {
+        var contexto = $(this);
+        var itemAtual = -1;
+        var itemDestino = 0;
+        var quantidadeDeItens = $(this).find(".conteudo .item").length;
+        $(this).prev(".elemento-acessibilidade").find(".atalho-entrada").click(function () {
+            atualizaNavegacao();
+            $(this).parents(".componente.orientacao").next(".componente.carrossel-estrutural").find(".conteudo .item:first-child").focus();
+        });
+        $(this).find(".conteudo .item").each(function (index) {
+            $(this).attr("data-id", index).attr("aria-label", "Conteúdo do item " + (index + 1));
+            $(this).parents(".componente.carrossel-estrutural").find(".itens-navegacao").append("<div class='item-navegacao' data-id='" + index + "'></div>");
+            if (index == quantidadeDeItens - 1) {
+                $(this).append("<p class='elemento-acessibilidade'>Fim dos itens de conteúdo. Saia do carrossel, acessando este <span class='atalho-saida' tabindex='0'><b>atalho de saída</b></span>.</p>");
+                $(this).find(".elemento-acessibilidade").each(function () {
+                    $(this).prev().addClass("margem-reduzida");
+                });
+            }
+        });
+        $(this).find(".conteudo .item .elemento-acessibilidade .atalho-saida").click(function () {
+            $(this).parents(".componente.carrossel-estrutural").next(".componente.elemento-acessibilidade").focus();
+        });
+        $(this).find(".container-conteudo > .botao").click(function () {
+            if ($(this).hasClass("avancar")) {
+                itemAtual == quantidadeDeItens - 1 || itemAtual == -1 ? itemDestino = 0 : itemDestino = itemAtual + 1;
+            } else {
+                itemAtual == 0 || itemAtual == -1 ? itemDestino = quantidadeDeItens - 1 : itemDestino = itemAtual - 1;
+            }
+            atualizaNavegacao();
+        });
+        $(this).find(".item-navegacao").click(function () {
+            var dataId = $(this).data("id");
+            itemDestino = dataId;
+            atualizaNavegacao();
+        });
+        function atualizaNavegacao() {
+            contexto.prev(".componente.orientacao").slideUp("slow");
+            contexto.find(".componente.orientacao").hide();
+            contexto.find(".conteudo .itens").show();
+            contexto.find(".itens .item").removeClass("visivel");
+            contexto.find(".itens-navegacao .item-navegacao").removeClass("selecionado");
+            contexto.find(".itens .item[data-id='" + itemDestino + "']").addClass("visivel").focus();
+            contexto.find(".itens-navegacao .item-navegacao[data-id='" + itemDestino + "']").addClass("selecionado");
+            itemAtual = itemDestino;
+            contexto.find(".container-conteudo > .botao").each(function () {
+                if ($(this).hasClass("avancar")) {
+                    itemAtual != quantidadeDeItens - 1 ? $(this).attr("title", "Avançar para o item " + (itemAtual + 2)) : $(this).attr("title", "Avançar para o item 1");
+                } else {
+                    itemAtual != 0 ? $(this).attr("title", "Voltar para o item " + itemAtual) : $(this).attr("title", "Voltar para o item " + quantidadeDeItens);
+                }
+            });
+        }
+    });
+
+    /*CARTÕES*/
+    $(".layout .componente.cartoes .cartao").each(function () {
+        var contexto = $(this).parents(".componente.cartoes");
+        var titulo = $(this).find(".frente .titulo").text();
+        $(this).find(".verso .titulo.elemento-acessibilidade").text(titulo);
+        $(this).click(function () {
+            contexto.prev(".componente.orientacao").slideUp("slow");
+            if (contexto.hasClass("itens-complementares-alternaveis")) {
+                $(this).toggleClass("selecionado");
+                $(this).find(".verso > *").delay(500).fadeToggle("fast");
+            } else if (contexto.hasClass("itens-complementares")) {
+                $(this).addClass("selecionado");
+                $(this).find(".verso > *").delay(500).fadeIn("fast");
+            } else {
+                contexto.find(".cartao").removeClass("selecionado");
+                contexto.find(".cartao").find(".verso > *").hide();
+                $(this).addClass("selecionado");
+                $(this).find(".verso > *").delay(500).fadeIn("fast");
+            }
+            $(this).find(".verso").focus();
+        });
+    });
+});

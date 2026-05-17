@@ -1,0 +1,59 @@
+var allPlayers = new Array();
+var _player;
+
+$(document).ready(function () {
+    _player = $(".layout .componente.video .js-player");
+    createStructure();
+    createSettings();
+});
+
+function createStructure() {
+    _player.each(function () {
+        $(this).prepend("<div class='js-loading-box loading-box'></div>");
+        $(this).find(".js-loading-box.loading-box").append("<div class='js-loader-spinner loader-spinner'></div>");
+        $(this).find("video").addClass("js-video video");
+        $(this).append("<div class='js-video-controls video-controls'></div>");
+        $(this).find(".js-video-controls.video-controls").append("<div class='js-bar js-seek-bar bar seek-bar'></div>");
+        $(this).find(".js-video-controls.video-controls .js-bar.js-seek-bar.bar.seek-bar").append("<span class='js-time-bar time-bar'></span>");
+        $(this).find(".js-video-controls.video-controls .js-bar.js-seek-bar.bar.seek-bar").append("<span class='js-buffer-bar buffer-bar'></span>");
+        $(this).find(".js-video-controls.video-controls .js-bar.js-seek-bar.bar.seek-bar").append("<div class='js-circle js-seek-circle circle'></div>");
+        $(this).find(".js-video-controls.video-controls").append("<div class='js-play-pause play-pause-button control-button' tabindex='0' title='Assistir / Pausar Vídeo'></div>");
+        $(this).find(".js-video-controls.video-controls").append("<div class='box-volume-time'>");
+        $(this).find(".js-video-controls.video-controls .box-volume-time").append("<div class='box-volume'></div>");
+        $(this).find(".js-video-controls.video-controls .box-volume-time .box-volume").append("<div class='js-mute mute-button control-button' tabindex='0' title='Ativa / Desativa Som'></div>");
+        $(this).find(".js-video-controls.video-controls .box-volume-time .box-volume").append("<div class='js-bar js-volume-bar bar volume-bar'></div>");
+        $(this).find(".js-video-controls.video-controls .box-volume-time .box-volume .js-bar.js-volume-bar.bar.volume-bar").append("<span></span>");
+        $(this).find(".js-video-controls.video-controls .box-volume-time .box-volume .js-bar.js-volume-bar.bar.volume-bar").append("<div class='js-circle js-volume-circle circle'></div>");
+        $(this).find(".js-video-controls.video-controls .box-volume-time").append("<div class='js-timers timers'></div>");
+        $(this).find(".js-video-controls.video-controls .box-volume-time .js-timers.timers").append("<span class='js-atual-time'>00:00</span>/<span class='js-total-time'>00:00</span>");
+        $(this).find(".js-video-controls.video-controls").append("<div class='js-full-screen-button control-button full-screen-button' tabindex='0' title='Habilita / Desabilita Tela Inteira'></div>");
+    });
+}
+
+function createSettings() {
+    for (var i = 0; i < _player.length; ++i) {
+
+        var _video = _player[i].querySelector(".js-video");
+
+        //Controls Container
+        var _controlsContainer = _player[i].querySelector(".js-video-controls");
+
+        // Botões
+        var _playPauseButton = _controlsContainer.querySelector(".js-play-pause");
+        var _muteUnmuteButton = _controlsContainer.querySelector(".js-mute");
+        var _fullScreenButton = _controlsContainer.querySelector(".js-full-screen-button");
+        var _settingsButton = _controlsContainer.querySelector(".js-settings-button");
+        var _qualityBox = _controlsContainer.querySelector(".js-box-quality");
+        var _qualityButtons = _controlsContainer.querySelectorAll(".js-quality");
+
+        // Sliders
+        var _seekBar = _controlsContainer.querySelector(".js-seek-bar");
+        var _volumeBar = _controlsContainer.querySelector(".js-volume-bar");
+
+        //Timers
+        var _totalTime = _controlsContainer.querySelector(".js-total-time");
+        var _atualTime = _controlsContainer.querySelector(".js-atual-time");
+
+        allPlayers.push(new PlayerFB(_player[i], _video, _controlsContainer, _playPauseButton, _muteUnmuteButton, _fullScreenButton, _settingsButton, _qualityBox, _qualityButtons, _seekBar, _volumeBar, _totalTime, _atualTime));
+    }
+}

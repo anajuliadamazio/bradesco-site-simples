@@ -1,0 +1,284 @@
+var curso = {
+	dados: {
+		sessionStorage: null, //String de dados armazenada no Session Storage do navegador
+		referenciaParaSaltoDeSCO: null, //Referência de arquivo de página html para salto de SCO
+		LMS: {
+			conexao: null, //Informa se o curso está em comunicação com o LMS
+			variavelDoSCO: null, //String de dados armazenada na variável do SCO no LMS
+			nomeDoAluno: null //Nome do aluno
+		},
+		SCOs: {
+			status: null, //Array de objetos de status dos SCOs do curso
+			quantidade: null, //Quantidade de SCOs do curso
+			paginas: {
+				quantidade: null, //Quantidade de páginas do curso
+				itensMapeaveis: {
+					quantidade: null //Quantidade de itens mapeáveis do curso
+				}
+			}
+		},
+		progresso: {
+			status: null, //Array de status de progresso do curso
+			porcentagem: null //Porcentagem de progresso do curso
+		},
+		personalizados: null, //String de dados personalizados do curso
+	},
+	info: { //Informações detalhadas do curso (localizadas no arquivo modelo.curso.info.js)
+		estrutura: null, //Objeto de estrutura do curso
+		midias: null, //Array de mídias do curso
+		glossario: null, //Array de palavras do glossário do curso
+		anexos: null //Array de anexos do curso
+	},
+	funcao: { //Funções do curso
+		inicializaCurso: null,
+		obtem: {
+			tituloDoCurso: null,
+			dadosDoCursoNoSessionStorage: null,
+			dadosDoCursoNoLMS: null,
+			statusDosSCOs: null,
+			quantidadeDeSCOs: null,
+			quantidadeDePaginas: null,
+			quantidadeDeItensMapeaveis: null,
+			statusDeProgressoDoCurso: null,
+			referenciaParaSaltoDeSCO: null,
+			dadosPersonalizados: null,
+			nomeDoAluno: null
+		},
+		configura: {
+			dadosNoAcesso: null,
+		},
+		calcula: {
+			porcentagemDeProgressoDoCurso: null
+		},
+		atualiza: {
+			dadosPersonalizados: null,
+			referenciaParaSaltoDeSCO: null,
+			dadosDoCurso: null,
+			statusDosSCOS: null,
+			statusDeProgressoDoCurso: null,
+			dadosDoCursoNoLMS: null,
+			dadosDoCursoNoSessionStorage: null
+		}
+	}
+}
+
+/*FUNÇÃO DE INICIALIZAÇÃO*/
+
+curso.funcao.inicializaCurso = function () { //Carrega dados e realiza configurações para inicialização do curso
+
+	//Obtem os dados do curso
+	curso.funcao.obtem.dadosDoCursoNoSessionStorage();
+	curso.funcao.obtem.dadosDoCursoNoLMS();
+	curso.funcao.configura.dadosNoAcesso();
+	curso.funcao.obtem.statusDosSCOs();
+	curso.funcao.obtem.statusDeProgressoDoCurso();
+	curso.funcao.obtem.quantidadeDeSCOs();
+	curso.funcao.obtem.quantidadeDeItensMapeaveis();
+	curso.funcao.obtem.referenciaParaSaltoDeSCO();
+	curso.funcao.obtem.dadosPersonalizados();
+	
+	//Obtem os dados do SCO atual. Funções localizadas no arquivo sco.js
+	sco.funcao.obtem.statusDoSCONoCurso();
+	sco.funcao.obtem.statusDeProgressoDoSCO();
+	sco.funcao.obtem.quantidadeDePaginas();
+	sco.funcao.obtem.quantidadeDeItensMapeaveis();
+	sco.funcao.obtem.idDaPaginaAtual();
+	sco.funcao.obtem.arquivoDaPaginaAtual();
+	sco.funcao.configura.iframeDoSCO();
+
+}
+
+/*FUNÇÕES DE OBTENÇÃO DE DADOS*/
+
+curso.funcao.obtem.tituloDoCurso = function () { //Retorna o título do curso
+	return curso.info.estrutura.tituloDoCurso;
+}
+
+curso.funcao.obtem.dadosDoCursoNoSessionStorage = function () { //Obtem a string de dados do curso localizada no Session Storage do navegador
+	var resultadoDaOperacao = sessionStorage.getItem("dadosDoCurso"); //Função do próprio navegador
+	resultadoDaOperacao == null || resultadoDaOperacao == undefined ? curso.dados.sessionStorage = "" : curso.dados.sessionStorage = resultadoDaOperacao;
+	return curso.dados.sessionStorage;
+}
+
+curso.funcao.obtem.dadosDoCursoNoLMS = function () { //Obtem a string de dados do curso localizada na variável do SCO no LMS
+	var resultadoDaOperacao = get("cmi.suspend_data"); //Função localizada no arquivo scorm.interface.js
+	resultadoDaOperacao == false ? curso.dados.LMS.variavelDoSCO = "" : curso.dados.LMS.variavelDoSCO = resultadoDaOperacao;
+	return curso.dados.LMS.variavelDoSCO;
+}
+
+curso.funcao.obtem.statusDosSCOs = function () { //Obtem o array de objetos de status dos SCOS, a partir da string de dados do Session Storage
+	var dados = curso.dados.sessionStorage.split("@");
+	var dadosPorSCO = dados[0].split("*");
+
+	curso.dados.SCOs.status = [];
+	dadosPorSCO.forEach(function (data) {
+		var dadosPorSCOSeparados = data.split("|");
+		curso.dados.SCOs.status.push({ idDaPaginaAtual : parseInt(dadosPorSCOSeparados[0]), progresso: dadosPorSCOSeparados[1] });
+	});
+
+	return curso.dados.SCOs.status;
+}
+
+curso.funcao.obtem.quantidadeDeSCOs = function () { //Obtem a quantidade de SCOs, a partir do objeto de estrutura do curso
+	curso.dados.SCOs.quantidade = curso.info.estrutura.SCOs.length;
+	return curso.dados.SCOs.quantidade;
+}
+
+curso.funcao.obtem.quantidadeDePaginas = function () { //Obtem a quantidade de páginas do curso, a partir do objeto de estrutura do curso
+	var quantidadeDePaginas = 0;
+
+	curso.info.estrutura.SCOs.forEach(function (data) {
+		data.paginas.forEach(function () { quantidadeDePaginas++; });
+	});
+
+	curso.dados.SCOs.paginas.quantidade = quantidadeDePaginas;
+	return curso.dados.SCOs.paginas.quantidade;
+}
+
+curso.funcao.obtem.quantidadeDeItensMapeaveis = function () { //Obtem a quantidade de itens mapeáveis do curso, a partir do objeto de estrutura do curso
+	var quantidadeDeItensMapeaveis = 0;
+
+	curso.info.estrutura.SCOs.forEach(function (data) {
+		data.paginas.forEach(function (subData) {
+			if (subData.itensMapeaveis.length != 0) {
+				subData.itensMapeaveis.forEach(function () { quantidadeDeItensMapeaveis++; });
+			} else {
+				quantidadeDeItensMapeaveis++;
+			}
+		});
+	});
+
+	curso.dados.SCOs.paginas.itensMapeaveis.quantidade = quantidadeDeItensMapeaveis;
+	return curso.dados.SCOs.paginas.itensMapeaveis.quantidade;
+}
+
+curso.funcao.obtem.statusDeProgressoDoCurso = function () { //Obtem o array de status de progresso do curso, a partir do array de status dos SCOS
+	var temp = [];
+
+	curso.dados.SCOs.status.forEach(function (data, index) {
+		temp.push(new Array());
+		temp[index].push(data.progresso.split("."));
+	});
+
+	curso.dados.progresso.status = [];
+	temp.forEach(function (data, index) {
+		curso.dados.progresso.status.push(new Array());
+		data.forEach(function (subData) {
+			subData.forEach(function (microData) {
+				curso.dados.progresso.status[index].push(microData.split(""));
+			});
+		});
+	});
+
+	return curso.dados.progresso.status;
+}
+
+curso.funcao.obtem.referenciaParaSaltoDeSCO = function () { //Obtem a referência de arquivo de página para o salto de SCO
+	var resultadoDaOperacao = sessionStorage.getItem("saltoDeSCO"); //Função do próprio navegador
+	resultadoDaOperacao == null || resultadoDaOperacao == undefined ? curso.dados.referenciaParaSaltoDeSCO = "" : curso.dados.referenciaParaSaltoDeSCO = resultadoDaOperacao;
+	return curso.dados.referenciaParaSaltoDeSCO;
+}
+
+curso.funcao.obtem.dadosPersonalizados = function () { //Obtem os dados personalizados do curso, a partir da string de dados do Session Storage
+	var dados = curso.dados.sessionStorage.split("@");
+	curso.dados.personalizados = dados[1];
+	return curso.dados.personalizados;
+}
+
+curso.funcao.obtem.nomeDoAluno = function () { //Obtem o nome do aluno da variável do SCO no LMS
+	var resultadoDaOperacao = get("cmi.core.student_name"); //Função localizada no arquivo scorm.interface.js
+	resultadoDaOperacao == false ? curso.dados.LMS.nomeDoAluno = "SOBRENOME, NOME SEGUNDONOME" : curso.dados.LMS.nomeDoAluno = resultadoDaOperacao;
+	return curso.dados.LMS.nomeDoAluno;
+}
+
+/*FUNÇÃO DE CONFIGURAÇÃO DE DADOS*/
+
+curso.funcao.configura.dadosNoAcesso = function () { //Configura os dados do curso, conforme o acesso do aluno
+
+	//Se é a primeira vez que o aluno acessa o curso, os dados serão criados no Session Storage
+	if (curso.dados.LMS.variavelDoSCO == "" && curso.dados.sessionStorage == "") {
+		curso.info.estrutura.SCOs.forEach(function(data, index) {
+			curso.dados.sessionStorage += "1|";
+			data.paginas.forEach(function (subData, subIndex) {
+				if (subData.itensMapeaveis.length != 0) {
+					subData.itensMapeaveis.forEach(function () { curso.dados.sessionStorage += "0"; });
+				} else {
+					curso.dados.sessionStorage += "0";
+				}
+				subIndex != data.paginas.length - 1 ? curso.dados.sessionStorage += "." : "";
+			});
+			index != curso.info.estrutura.SCOs.length - 1 ? curso.dados.sessionStorage += "*" : "";
+		});
+		curso.dados.sessionStorage += "@";
+	}
+
+	//Se o curso já foi acessado anteriormente, mas o aluno acabou de iniciar uma sessão
+	if (curso.dados.sessionStorage == "" && curso.dados.LMS.variavelDoSCO != "") {
+		curso.dados.sessionStorage = curso.dados.LMS.variavelDoSCO; //Os dados do Session Storage recebem os dados do LMS
+	} else {
+		curso.dados.LMS.variavelDoSCO = curso.dados.sessionStorage; //Os dados do LMS recebem os dados do Session Storage
+	}
+}
+
+/*FUNÇÃO DE CÁLCULO*/
+
+curso.funcao.calcula.porcentagemDeProgressoDoCurso = function () { //Calcula a porcentagem de progresso do curso
+	var contadorDeProgresso = 0;
+	var porcentagem = 0;
+
+	curso.dados.progresso.status.forEach(function (data) {
+		data.forEach(function (subData) {
+			subData.forEach(function (microData) {
+				microData == "1" ? contadorDeProgresso++ : "";
+			});
+		});
+	});
+
+	contadorDeProgresso != 0 ? porcentagem = (contadorDeProgresso / curso.dados.SCOs.paginas.itensMapeaveis.quantidade) * 100 : "";
+	curso.dados.progresso.porcentagem = Math.floor(porcentagem);
+	return curso.dados.progresso.porcentagem;
+}
+
+/*FUNÇÕES DE ATUALIZAÇÃO DE DADOS*/
+
+curso.funcao.atualiza.dadosPersonalizados = function (dados) { //Atualiza os dados personalizados do curso
+	curso.dados.personalizados = dados;
+}
+
+curso.funcao.atualiza.referenciaParaSaltoDeSCO = function (paginaDeReferencia) { //Atualiza a referência de arquivo de página para o salto de SCO
+	curso.dados.referenciaParaSaltoDeSCO = paginaDeReferencia;
+	sessionStorage.setItem("saltoDeSCO", curso.dados.referenciaParaSaltoDeSCO); //Função do próprio navegador
+}
+
+curso.funcao.atualiza.dadosDoCurso = function () { //Atualiza os todos os dados do curso
+	curso.funcao.atualiza.statusDosSCOS();
+	curso.funcao.atualiza.statusDeProgressoDoCurso();
+	curso.funcao.atualiza.dadosDoCursoNoLMS();
+	curso.funcao.atualiza.dadosDoCursoNoSessionStorage();
+}
+
+curso.funcao.atualiza.statusDosSCOS = function () { //Atualiza o array de objetos de status dos SCOs
+	curso.dados.SCOs.status[sco.id - 1].idDaPaginaAtual = sco.dados.status.idDaPaginaAtual;
+	curso.dados.SCOs.status[sco.id - 1].progresso = sco.dados.status.progresso;
+}
+
+curso.funcao.atualiza.statusDeProgressoDoCurso = function () { //Atualiza o array de status de progresso do curso
+	curso.dados.progresso.status[sco.id - 1] = sco.dados.progresso.status;
+}
+
+curso.funcao.atualiza.dadosDoCursoNoLMS = function () { //Atualiza os dados do curso na variável do SCO no LMS
+	curso.dados.LMS.variavelDoSCO = "";
+
+	curso.dados.SCOs.status.forEach(function (data, index) {
+		curso.dados.LMS.variavelDoSCO += (data.idDaPaginaAtual + "|" + data.progresso);
+		index != curso.dados.SCOs.status.length - 1 ? curso.dados.LMS.variavelDoSCO += "*" : "";
+	});
+
+	curso.dados.LMS.variavelDoSCO += ("@" + curso.dados.personalizados);
+	set("cmi.suspend_data", curso.dados.LMS.variavelDoSCO); //Função localizada no arquivo scorm.interface.js
+}
+
+curso.funcao.atualiza.dadosDoCursoNoSessionStorage = function () { //Atualiza os dados do curso no Session Storage
+	curso.dados.sessionStorage = curso.dados.LMS.variavelDoSCO;
+	sessionStorage.setItem("dadosDoCurso", curso.dados.sessionStorage); //Função do próprio navegador
+}

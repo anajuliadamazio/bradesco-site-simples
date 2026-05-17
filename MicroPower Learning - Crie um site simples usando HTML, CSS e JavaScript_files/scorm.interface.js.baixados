@@ -1,0 +1,100 @@
+var scorm = pipwerks.SCORM; //Variável de atalho
+
+function initCourse() { //Inicia a comunicação com o LMS e chama a inicialização do curso
+	initConection(); //Inicia a comunicação do SCO com o LMS
+	curso.funcao.inicializaCurso(); //Inicializa o curso (função localizada no arquivo curso.js)
+}
+
+function initConection() { //Inicia a comunicação do SCO com o LMS
+	curso.dados.LMS.conexao = scorm.init();
+	
+	if (curso.dados.LMS.conexao) {
+		var completionStatus = scorm.get("cmi.core.lesson_status");
+		completionStatus === "not attempted" ? set("cmi.core.lesson_status", "incomplete") : "";
+	}
+}
+
+function get(param) { //Solicita dados ao LMS
+	if (curso.dados.LMS.conexao) {
+		var value = scorm.get(param);
+		show("Received: '" + value +"'");
+		return value;
+	} else {
+		return false;
+	}
+}
+
+function set(param, value) { //Envia dados ao LMS
+	if (curso.dados.LMS.conexao) {
+		show("Sending: '" + value +"'");
+		var callSucceeded = scorm.set(param, value);
+		show("Call succeeded? " + callSucceeded);
+		save(); //Salva os dados no LMS
+	}
+}
+
+function forward() { //Avança para o próximo SCO
+	if (curso.dados.LMS.conexao) {
+		end(); //Finaliza a comunicação do SCO com o LMS
+		window.top.apiGoNextPage(); //Função localizada no próprio LMS
+	}
+}
+
+function previous() { //Volta para o SCO anterior
+	if (curso.dados.LMS.conexao) {
+		end(); //Finaliza a comunicação do SCO com o LMS
+		window.top.apiGoPreviousPage(); //Função localizada no próprio LMS
+	}
+}
+
+function save() { //Salva os dados no LMS
+	if (curso.dados.LMS.conexao) {
+		scorm.data.save();
+	}
+}
+
+function getSCOIdOnLMS() { //Solicita o id que o SCO atual possui no ambiente do LMS
+	if (curso.dados.LMS.conexao) {
+		var sco = window.top.GetCookie("CurrentScoID"); //Função localizada no próprio LMS
+		return sco;
+	}
+}
+
+function changeSCO(id) { //Realiza saltos entre SCOs
+	if (curso.dados.LMS.conexao) {
+		var destinationSCOId = id;
+		var currentSCOId = sco.id; //Variável localizada em cada SCO (sco.html)
+		if (destinationSCOId != currentSCOId) {
+			var currentSCOIdOnLMS = getSCOIdOnLMS();
+			var destinationSCOIdOnLMS = parseInt(currentSCOIdOnLMS) + (destinationSCOId - currentSCOId);
+			end(); //Finaliza a comunicação do SCO com o LMS
+			window.top.apiLoadContentByElementId(destinationSCOIdOnLMS); //Função localizada no tema do Performa modificado pela FB (HTML5_FB_2020)
+		}
+	}
+}
+
+function complete() { //Atualiza o status do SCO para "completed"
+	if (curso.dados.LMS.conexao) {
+		show("Setting course status to 'completed'.");
+		var callSucceeded = scorm.set("cmi.core.lesson_status", "completed");
+		show("Call succeeded? " + callSucceeded);
+		save(); //Salva os dados no LMS
+	}
+}
+
+function end() { //Finaliza a comunicação do SCO com o LMS
+	if (curso.dados.LMS.conexao) {
+		save(); //Salva os dados no LMS
+		show("Terminating connection.");
+		var callSucceeded = scorm.quit();
+		show("Call succeeded? " + callSucceeded);
+	}
+}
+
+function show(msg) { //Exibe o feedback dos processos do SCO
+	if (curso.dados.LMS.conexao) {
+		var debugText = document.getElementById("debugText");
+		debugText ? debugText.innerHTML += msg +"<br/>" : "";
+		pipwerks.UTILS.trace(msg);
+	}
+}

@@ -1,0 +1,25 @@
+function formatTime(seconds){
+    var timeFormat = new Date(null);
+    timeFormat.setSeconds(seconds);
+    return timeFormat.toISOString().substr(14, 5);
+}
+
+function centerLoaderSpinner(self){
+    var loadingBox = self.playerContainer.querySelector(".js-loading-box");
+    var loaderSpinner = loadingBox.querySelector(".js-loader-spinner");
+    
+    var sHeight = loaderSpinner.offsetHeight;
+    var sWidth = loaderSpinner.offsetWidth;
+
+    var vHeight = self.video.offsetHeight;
+    var vWidth = self.video.offsetWidth;
+
+    loadingBox.style.height = vHeight + "px";
+    loadingBox.style.width = vWidth + "px";
+
+    var spinnerTop = (vHeight - sHeight)/2;
+    var spinnerLeft = (vWidth - sWidth)/2;
+
+    loaderSpinner.style.marginTop = spinnerTop + "px";
+    loaderSpinner.style.marginLeft = spinnerLeft + "px";
+}

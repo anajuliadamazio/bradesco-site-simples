@@ -1,0 +1,18 @@
+$(document).ready(function () {
+    /*SEÇÃO DE CAPA DO CURSO - Botão Iniciar Curso | SEÇÃO DE CAPA DO QUIZ - Botão Iniciar Quiz*/
+    $(".layout.capa #botao-iniciar-curso, .layout.capa-quiz #botao-iniciar-quiz").click(function() {
+        var proximoLayoutDeConteudo = $(this).parents(".layout").next(); //Obtem o próximo layout de conteúdo da página
+        var deslocamento = $(proximoLayoutDeConteudo).offset().top - 70; //Obtem o valor de deslocamento
+        $("html, body").animate({ scrollTop: deslocamento }, 1000, "swing", function () { //Realiza a animação
+            $(proximoLayoutDeConteudo).find(".ponto-de-parada").focus();
+        });
+    });
+
+    /*ARTIGO DE ENCERRAMENTO - Botão Concluir Curso*/
+    $(".layout.encerramento .botao-concluir-curso").click(function () {
+        /***PERSONALIZADO*** - Manutenção para o APP EV*/
+	//window.top.close();
+	location.href = "../../fim_de_curso.html";
+
+    });
+});
